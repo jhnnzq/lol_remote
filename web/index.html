@@ -1,0 +1,1900 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d0716">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>LoL Remote</title>
+<link rel="preconnect" href="https://raw.communitydragon.org">
+<style>
+:root{
+  --bg:#0d0716;--panel:#1a1027;--panel2:#241636;--line:#3a2552;
+  --text:#f3ecff;--muted:#a993c7;--accent:#e040fb;--accent2:#7c4dff;
+  --ok:#2ee59d;--bad:#ff4d6d;--gold:#ffcc4d;--blue:#4dabff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(120% 55% at 50% 0%,#2c0f4a 0%,var(--bg) 65%) fixed var(--bg)}
+.wrap{max-width:520px;margin:0 auto;padding:10px 16px 32px}
+.hidden{display:none!important}
+button{font-family:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 10px}
+.logo{font-weight:800;letter-spacing:.06em;font-size:18px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);user-select:none;cursor:pointer}
+.switch{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:.2s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--accent)} .switch.on::after{left:19px}
+
+/* indicador de onde você está */
+.where{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;margin:0 -16px 6px;padding:10px 16px;
+  background:rgba(13,7,22,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.where .ic{font-size:18px;width:22px;text-align:center}
+.where .t{font-weight:700;font-size:15px}
+.where .s{font-size:12px;color:var(--muted)}
+.where .tm{margin-left:auto;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.where.hot{background:linear-gradient(90deg,rgba(224,64,251,.35),rgba(124,77,255,.25));border-color:var(--accent)}
+.where.hot .tm{color:#fff}
+
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:22px 0 10px;font-weight:600}
+.title{font-size:26px;font-weight:800;text-align:center;margin:18px 0 4px;letter-spacing:.04em;
+  color:var(--accent);text-shadow:0 0 18px rgba(224,64,251,.45)}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px 16px;font-size:16px;font-weight:700;
+  letter-spacing:.05em;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600}
+.btn.ok{background:var(--ok);color:#06210f}
+.btn.bad{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.btn.big{padding:22px;font-size:21px}
+.btn+.btn{margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.queue{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 12px;
+  font-weight:600;font-size:14px;color:var(--text);text-align:left;cursor:pointer}
+.queue.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:var(--panel2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;
+  padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.chip.active{color:#fff;border-color:var(--accent);background:var(--panel2)}
+.label{font-size:12px;color:var(--muted);margin:4px 0 6px}
+.members{font-size:14px;color:var(--muted);line-height:1.7}
+.big-timer{font-size:72px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0;
+  color:#fff;text-shadow:0 0 24px rgba(124,77,255,.6)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 18px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+.spinner{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);
+  margin:60px auto 16px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* champ select */
+.banner{text-align:center;font-weight:800;font-size:18px;letter-spacing:.04em;padding:12px;border-radius:12px;
+  background:var(--panel);border:1px solid var(--line);margin-bottom:10px}
+.banner.hot{color:#fff;border-color:var(--accent);background:linear-gradient(90deg,rgba(224,64,251,.3),rgba(124,77,255,.3));
+  animation:pulse 1.2s ease-in-out infinite}
+.banner.enemy{color:#ffb3c1}
+@keyframes pulse{50%{box-shadow:0 0 22px rgba(224,64,251,.55)}}
+.team{display:flex;gap:6px;justify-content:space-between}
+.slot{flex:1;text-align:center;min-width:0}
+.slot .ic{width:100%;aspect-ratio:1;border-radius:10px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.slot .ic img{width:100%;height:100%;object-fit:cover;display:block}
+.slot.hover .ic img{opacity:.45}
+.slot.me .ic{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.slot .pos{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.slot{border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.slot .ic{position:relative}
+.slot .ord,.slot .sw{position:absolute;font-size:10px;font-weight:800;line-height:1;padding:3px 4px;background:rgba(13,7,22,.82);color:#fff}
+.slot .ord{left:0;top:0;border-bottom-right-radius:7px}
+.slot .sw{right:0;bottom:0;border-top-left-radius:7px;color:var(--gold);font-size:12px}
+.swap-hint{text-align:center;margin:8px 0 0}
+#swap-bar{position:sticky;top:60px;z-index:9}
+.sreq{background:var(--panel2);border:1px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:10px;font-size:14px}
+.sreq .grid2{margin-top:10px}
+.sreq .btn{padding:12px;font-size:14px;margin:0}
+.srow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.srow>div{flex:1;min-width:0}
+.srow b{display:block;font-size:15px}
+.srow small{color:var(--muted);font-size:12px}
+.srow .small-btn:disabled{opacity:.45}
+.vs{font-size:11px;color:var(--muted);text-align:center;margin:8px 0;letter-spacing:.2em}
+.bans{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+.bans img{width:26px;height:26px;border-radius:6px;filter:grayscale(1);opacity:.8}
+.bans .sep{width:8px}
+.bans.fit{flex-wrap:nowrap}
+.bans.fit img{flex:0 1 26px;min-width:0;height:auto;aspect-ratio:1}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);
+  color:var(--text);font-size:16px;margin-bottom:10px;outline:none}
+.search:focus{border-color:var(--accent)}
+.champs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:46vh;overflow-y:auto;padding:2px}
+.champ{border:0;padding:0;background:none;color:var(--muted);font-size:10px;cursor:pointer;min-width:0}
+.champ img{width:100%;aspect-ratio:1;border-radius:10px;display:block;border:2px solid transparent;background:var(--panel2)}
+.champ span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.champ.sel img{border-color:var(--accent);box-shadow:0 0 12px rgba(224,64,251,.6)}
+.champ.na,.champ.nomatch{display:none}
+.champ.taken{opacity:.25;filter:grayscale(1);pointer-events:none}
+.pchamp{border:0;padding:0;background:none;color:var(--muted);font-size:10px;cursor:pointer;min-width:0;position:relative}
+.pchamp img{width:100%;aspect-ratio:1;border-radius:10px;display:block;border:2px solid transparent;background:var(--panel2);opacity:.55}
+.pchamp span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.pchamp.on{color:var(--text)}
+.pchamp.on img{border-color:var(--gold);opacity:1}
+.pchamp.on::after{content:"★";position:absolute;top:4px;right:5px;color:var(--gold);font-size:15px;line-height:1;text-shadow:0 0 3px #000,0 0 3px #000}
+#pool-grid{max-height:58vh}
+.pool-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pool-row img{width:44px;height:44px;border-radius:10px;display:block}
+.pool-row .hint{margin:0}
+.lanes{display:flex;gap:3px;margin-bottom:10px}
+.lanes .chip{flex:1 1 auto;padding:10px 1px;font-size:11.5px;white-space:nowrap;text-align:center;border-radius:10px;min-width:0}
+.lanes.off{opacity:.4}
+.champs .none{grid-column:1/-1}
+.lockbar .btn:disabled{opacity:1;background:var(--panel2);color:var(--muted)}
+.recs{display:grid;gap:8px}
+.rec{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
+.rec.cur{border-color:var(--accent)}
+.rec .key{width:42px;height:42px;flex:none}
+.rec .mid{flex:1;min-width:0}
+.rec .n{font-size:14px;font-weight:700}
+.rec .tr{font-size:11px;color:var(--muted)}
+.rec .mini{display:flex;gap:4px;margin-top:4px}
+.rec .mini img{width:22px;height:22px;border-radius:50%}
+.rec .mini i{width:4px}
+.rec .use{font-size:12px;font-weight:700;color:var(--accent);flex:none}
+.lockbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));margin-top:12px}
+.offer{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ocard{border:2px solid var(--line);background:var(--panel2);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;
+  color:var(--text);font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.ocard img{width:100%;aspect-ratio:1;display:block;object-fit:cover}
+.ocard span{display:block;padding:8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocard.sel{border-color:var(--accent);box-shadow:0 0 16px rgba(224,64,251,.6)}
+.ocard.taken{opacity:.3;filter:grayscale(1);pointer-events:none}
+.link{display:block;margin:22px auto 0;background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer}
+.me-row{display:flex;gap:14px;align-items:center}
+.me-champ{width:64px;height:64px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;flex:none}
+.me-champ img{width:100%;height:100%;object-fit:cover}
+.spells{display:flex;gap:6px;align-items:center}
+.spell{width:52px;height:52px;border-radius:10px;border:1px solid var(--accent);background:var(--panel2);padding:0;
+  overflow:hidden;cursor:pointer;position:relative}
+.spell img{width:100%;height:100%;display:block}
+.spell .k{position:absolute;right:2px;bottom:1px;font-size:10px;font-weight:800;text-shadow:0 0 3px #000}
+.swap{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:4px}
+.hint{font-size:11px;color:var(--muted);margin-top:6px}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px}
+.row{display:flex;gap:8px;align-items:center}
+.row>select{flex:1;min-width:0}
+.small-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:12px;
+  font-size:13px;font-weight:600;cursor:pointer;flex:none}
+.small-btn.accent{border-color:var(--accent)}
+.bench{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bench button.b{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer}
+.bench img{width:100%;height:100%}
+
+/* folhas (feitiços / editor de runas) */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:520px;
+  padding:16px 16px 28px;max-height:92vh;overflow-y:auto}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sheet-head b{font-size:17px;flex:1}
+.x{background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;padding:4px 8px}
+.spellgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.spellgrid button{border:0;background:none;color:var(--muted);font-size:11px;cursor:pointer;padding:0}
+.spellgrid img{width:100%;aspect-ratio:1;border-radius:10px;display:block;border:2px solid transparent}
+.spellgrid button.cur img{border-color:var(--accent)}
+.trees{display:flex;gap:8px;justify-content:space-between;margin-bottom:10px}
+.tree{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 2px;color:var(--muted);
+  font-size:10px;cursor:pointer;min-width:0}
+.tree img{width:28px;height:28px;display:block;margin:0 auto 2px}
+.tree span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree.sel{border-color:var(--accent);color:#fff;background:rgba(224,64,251,.15)}
+.prow{display:flex;justify-content:center;gap:10px;margin:8px 0}
+.perk{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;width:42px;height:42px;flex:none}
+.perk img{width:100%;height:100%;display:block;border-radius:50%;filter:grayscale(1) brightness(.6);transition:.15s}
+.perk.sel img{filter:none;box-shadow:0 0 0 2px var(--accent),0 0 12px rgba(224,64,251,.6)}
+.prow.keys .perk{width:54px;height:54px}
+.prow.shards .perk{width:30px;height:30px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.info{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;
+  color:var(--muted);min-height:44px;margin:12px 0}
+.info b{color:var(--text)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);
+  padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+.toast.err{border-color:var(--bad);color:#ffd3dc}
+/* convites, chat, skins, placar */
+.inv{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:12px;border:1px solid var(--gold);border-radius:12px;background:var(--panel2);font-size:14px}
+.inv>div{flex:1;min-width:0}
+.inv .small-btn{padding:11px 12px}
+.chat-btn{position:relative;margin-left:auto;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+.chat-btn:not(.hidden)+.tm{margin-left:0}
+.chat-btn i{position:absolute;top:-7px;right:-7px;min-width:19px;padding:3px 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;line-height:13px;font-style:normal;text-align:center}
+#chat-sheet .sheet{display:flex;flex-direction:column;height:78vh;height:78dvh}
+#chat-log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 12px}
+.msg{max-width:84%;align-self:flex-start;padding:8px 12px;border-radius:12px;background:var(--panel2);font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--accent2);color:#fff}
+.msg b{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-bottom:2px}
+.msg b img{width:18px;height:18px;border-radius:4px}
+.chat-in{display:flex;gap:8px}
+#chat-tabs{flex:none}
+#chat-tabs .chip{flex:1;text-align:center}
+#dm-pane{flex:1;min-height:0;display:flex;flex-direction:column}
+#dm-pane .search{flex:none}
+#dm-list{flex:1;overflow-y:auto}
+.dm{width:100%;border-width:1px 0 0;border-style:solid;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.dm small{overflow:hidden;text-overflow:ellipsis}
+.dm i{flex:none;min-width:22px;padding:4px 6px;background:var(--bad);color:#fff;border-radius:11px;font-size:12px;line-height:14px;font-style:normal;font-weight:700;text-align:center}
+.dm .av{flex:none;position:relative;width:40px;height:40px}
+.dm .av img{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);display:block}
+.dm .st{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#5b6172;border:2px solid var(--panel)}
+.dm.off{color:var(--muted)}
+.dm.off .av img{opacity:.45}
+.dgroup{display:flex;align-items:center;gap:8px;width:100%;padding:14px 0 10px;border:0;background:none;color:var(--gold);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.dgroup::before{content:"";flex:none;border:5px solid transparent;border-top-color:currentColor;border-bottom-width:0}
+.dgroup[aria-expanded=false]::before{border:5px solid transparent;border-left-color:currentColor;border-right-width:0}
+.dm .st.on{background:var(--ok)}
+.dm .st.mid{background:var(--gold)}
+.msg small{display:block;margin-top:3px;font-size:11px;opacity:.75}
+.chat-in .search{margin:0;flex:1;min-width:0}
+.friend{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.friend>div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend small{display:block;color:var(--muted);font-size:12px}
+button.toggle{padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--text)}
+.elo{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.elo:first-child{border-top:0;padding-top:0}
+.elo:last-child{padding-bottom:0}
+.elo>div{flex:1;min-width:0}
+.elo small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.elo .dl{flex:none;text-align:right;font-weight:700}
+.elo .up{color:var(--ok)}
+.elo .dn{color:var(--bad)}
+.mem{display:flex;align-items:center;gap:6px;min-height:40px}
+.mem>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem .small-btn{flex:none;padding:9px 10px;font-size:12px}
+.plan-row{display:flex;gap:8px;flex-wrap:wrap;min-height:52px;margin-bottom:12px}
+.plan-row .hint{margin:0}
+.pl{position:relative;padding:0;border:0;background:none;cursor:pointer}
+.pl img{width:48px;height:48px;border-radius:10px;display:block;border:2px solid var(--line)}
+.pl i{position:absolute;left:-4px;top:-4px;min-width:19px;padding:3px 4px;border-radius:10px;background:var(--gold);color:#1a0d1c;font-size:11px;line-height:13px;font-style:normal;font-weight:700;text-align:center}
+.pl.no img{opacity:.3}
+.pl.cur img{border-color:var(--gold)}
+#plan-grid{max-height:44vh}
+#plan-bar{margin-bottom:10px;padding:10px 12px;border:1px solid var(--gold);border-radius:12px;font-size:13px}
+#plan-bar .plan-row{min-height:0;margin:10px 0 0}
+#notify-steps .btn{margin:0 0 12px}
+.steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.5}
+.steps li{margin-bottom:6px}
+.topic{display:block;padding:10px;background:var(--panel2);border-radius:10px;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;margin-bottom:10px}
+.skins{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:0 -3px}
+.skin{flex:none;width:92px;padding:0;border:0;background:none;color:var(--muted);font-size:11px;line-height:1.25;cursor:pointer}
+.skin img{display:block;width:92px;height:92px;object-fit:cover;object-position:top;border-radius:10px;border:2px solid var(--line);background:var(--panel2);margin-bottom:4px}
+.skin.on{color:var(--text);font-weight:700}
+.skin.on img{border-color:var(--accent)}
+.chromas{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.chroma{width:40px;height:40px;padding:0;border:3px solid var(--line);border-radius:50%;background:var(--panel2);cursor:pointer;overflow:hidden}
+.chroma img{width:100%;height:100%;object-fit:cover}
+.chroma.on{border-color:var(--text);box-shadow:0 0 0 3px var(--accent)}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.bhead{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;font-size:14px;font-weight:700;border-left:4px solid var(--blue)}
+.bhead.foe{border-color:var(--bad)}
+.brow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.brow.me{background:var(--panel2)}
+.brow.dead .bic{filter:grayscale(1);opacity:.6}
+.bic{position:relative;width:36px;height:36px;border-radius:8px;overflow:hidden;background:var(--panel2)}
+.bic img{width:100%;height:100%;display:block}
+.bic i{position:absolute;right:0;bottom:0;padding:2px 4px;background:rgba(13,7,22,.85);color:#fff;font:700 10px/1 system-ui,sans-serif}
+.bname{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bitems{display:flex;gap:2px;margin-top:3px;min-height:18px}
+.bitems img{width:18px;height:18px;border-radius:3px}
+.bnum{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bnum small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:3px}
+.honor{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hon{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+.hon img{width:34px;height:34px;border-radius:8px;flex:none}
+.hon span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hon.done{border-color:var(--gold);color:var(--gold);opacity:1!important}
+.hon:disabled{opacity:.45}
+.hist{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);text-align:left;cursor:pointer}
+.hist:first-child{border-top:0}
+.hist small{display:block;font-size:12px;color:var(--muted)}
+.hist .w{color:var(--ok)} .hist .l{color:var(--bad)}
+.emoji{font-size:54px;text-align:center;margin-top:30px}
+.penalty{display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border-radius:14px;border:1px solid var(--bad);background:var(--panel)}
+.penalty .tx{flex:1;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.penalty b{display:block;font-size:16px;color:var(--text)}
+.penalty .tm{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--bad);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">LOL REMOTE</div>
+      <div class="status"><span class="dot" id="dot"></span><span id="status-txt">conectando…</span></div>
+    </div>
+    <div class="toggle" id="auto-toggle">Auto-aceitar <div class="switch" id="auto-switch"></div></div>
+  </header>
+
+  <div class="where" id="where">
+    <span class="ic" id="where-ic">⏳</span>
+    <div><div class="t" id="where-t">Conectando…</div><div class="s" id="where-s"></div></div>
+    <button class="chat-btn hidden" id="chat-btn" data-act="chat-open">Chat<i class="hidden" id="chat-n"></i></button>
+    <span class="tm" id="where-tm"></span>
+  </div>
+
+  <div id="invites"></div>
+
+  <section id="v-loading">
+    <div class="spinner"></div>
+    <p class="sub">Procurando o PC…</p>
+  </section>
+
+  <section id="v-error" class="hidden">
+    <div class="emoji">🔌</div>
+    <p class="sub" id="error-msg"></p>
+  </section>
+
+  <section id="v-offline" class="hidden">
+    <div class="emoji">💤</div>
+    <div class="title">LoL fechado</div>
+    <p class="sub">O servidor está rodando no PC, mas o cliente do LoL não está aberto.</p>
+    <button class="btn" data-act="launch">ABRIR O LOL</button>
+    <button class="btn ghost" data-act="demo">🧪 Modo demo: testar sem o LoL</button>
+  </section>
+
+  <section id="v-home" class="hidden">
+    <div class="penalty hidden" id="penalty"><div class="tx" role="status"></div><span class="tm"></span></div>
+    <h2>Modo de jogo</h2>
+    <div class="grid2" id="queues"></div>
+
+    <div id="lobby" class="hidden">
+      <h2>Lobby · <span id="lobby-queue"></span></h2>
+      <div class="card">
+        <div id="positions">
+          <div class="label">Rota principal</div>
+          <div class="chips" id="pos1"></div>
+          <div class="label" id="pos2-label">Rota secundária</div>
+          <div class="chips" id="pos2"></div>
+        </div>
+        <div class="label">Jogadores</div>
+        <div class="members" id="members"></div>
+        <button class="small-btn accent" id="invite-btn" style="width:100%;margin-top:12px" data-act="friends-open">Convidar amigos</button>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn big" data-act="queue-start" id="find-btn">PROCURAR PARTIDA</button>
+        <button class="btn ghost" data-act="lobby-leave">Sair do lobby</button>
+      </div>
+    </div>
+
+    <div id="elo-wrap" class="hidden">
+      <h2>Seu elo</h2>
+      <div class="card" id="elo"></div>
+    </div>
+
+    <div id="notify-wrap" class="hidden">
+      <h2>Avisos no celular</h2>
+      <div class="card">
+        <div class="hint" id="notify-home" style="margin:0 0 12px"></div>
+        <button class="small-btn accent" style="width:100%" data-act="notify-open">Configurar avisos</button>
+      </div>
+    </div>
+
+    <div id="plan-wrap" class="hidden">
+      <h2>Plano de bans e picks</h2>
+      <div class="card">
+        <div class="hint" id="plan-home" style="margin:0 0 12px"></div>
+        <button class="small-btn accent" style="width:100%" data-act="plan-open">Editar plano</button>
+      </div>
+    </div>
+
+    <h2>★ Minha pool</h2>
+    <div class="card">
+      <div class="pool-row" id="pool-home"></div>
+      <button class="small-btn accent" style="width:100%" data-act="pool-open">Editar pool</button>
+    </div>
+
+    <div id="hist-wrap" class="hidden">
+      <h2>Últimas partidas</h2>
+      <div class="card" id="hist"></div>
+    </div>
+
+    <h2>Runas</h2>
+    <div class="card">
+      <div class="row">
+        <select class="rune-select"></select>
+        <button class="small-btn accent" data-act="ed-open">Editar</button>
+      </div>
+    </div>
+    <button class="btn ghost" style="margin-top:22px" data-act="demo">🧪 Modo demo: testar sem o LoL</button>
+  </section>
+
+  <section id="v-queue" class="hidden">
+    <div class="title">PROCURANDO PARTIDA</div>
+    <p class="sub" id="queue-name"></p>
+    <div class="big-timer" id="queue-time">0:00</div>
+    <p class="sub" id="queue-est"></p>
+    <div class="bar"><i id="queue-bar"></i></div>
+    <div class="penalty hidden" id="low-prio"><div class="tx" role="status"></div><span class="tm"></span></div>
+    <button class="btn bad" data-act="queue-stop">CANCELAR FILA</button>
+  </section>
+
+  <section id="v-ready" class="hidden">
+    <div class="title">PARTIDA ENCONTRADA!</div>
+    <div class="big-timer" id="ready-timer">12</div>
+    <div id="ready-buttons">
+      <button class="btn ok big" data-act="accept">ACEITAR</button>
+      <button class="btn bad" data-act="decline">Recusar</button>
+    </div>
+    <p class="sub hidden" id="ready-msg"></p>
+  </section>
+
+  <section id="v-champ" class="hidden">
+    <div class="banner" id="cs-banner">…</div>
+    <div id="swap-bar"></div>
+    <div class="card">
+      <div class="team" id="team-ally"></div>
+      <div class="hint swap-hint hidden" id="swap-hint">Toque num aliado pra pedir troca</div>
+      <div class="vs" id="vs">VS</div>
+      <div class="team" id="team-enemy"></div>
+      <div class="bans" id="bans"></div>
+    </div>
+
+    <div id="picker" class="hidden">
+      <h2 id="picker-title">Escolher campeão</h2>
+      <div id="plan-bar" class="hidden"></div>
+      <div class="offer hidden" id="offer"></div>
+      <input class="search" id="search" placeholder="Buscar campeão…" autocomplete="off">
+      <div class="lanes hidden" id="lanes"></div>
+      <button class="small-btn accent hidden" id="pool-edit" style="width:100%;margin-bottom:10px" data-act="pool-open">★ Editar pool</button>
+      <div class="champs" id="champs"><div class="sub" style="grid-column:1/-1">Carregando campeões…</div></div>
+      <div class="lockbar"><button class="btn big" id="lock-btn" disabled>TRAVAR</button></div>
+    </div>
+
+    <div id="bench-wrap" class="hidden">
+      <h2>Banco</h2>
+      <div class="bench" id="bench"></div>
+    </div>
+
+    <h2>Você</h2>
+    <div class="card">
+      <div class="me-row">
+        <div class="me-champ" id="me-champ"></div>
+        <div>
+          <div class="spells">
+            <button class="spell" id="spell1" data-slot="1"></button>
+            <button class="swap" data-act="swap-spells" title="Inverter D/F">⇄</button>
+            <button class="spell" id="spell2" data-slot="2"></button>
+          </div>
+          <div class="hint">Toque num feitiço pra trocar</div>
+        </div>
+      </div>
+      <div id="skins-wrap" class="hidden">
+        <div class="label" style="margin-top:14px">Skin</div>
+        <div class="skins" id="skins"></div>
+        <div id="chroma-wrap" class="hidden"><div class="label">Chroma</div><div class="chromas" id="chromas"></div></div>
+      </div>
+      <div class="label" style="margin-top:14px">Página de runas</div>
+      <div class="row">
+        <select class="rune-select"></select>
+        <button class="small-btn accent" data-act="ed-open">Editar</button>
+      </div>
+      <div class="label" style="margin-top:14px">⚡ Recomendadas pelo LoL</div>
+      <div class="recs" id="recs"></div>
+    </div>
+    <button class="link" data-act="debug">🐞 Algo errado nesta tela? Salvar diagnóstico</button>
+  </section>
+
+  <section id="v-game" class="hidden">
+    <div class="emoji">⚔️</div>
+    <div class="title" id="game-title">EM PARTIDA</div>
+    <p class="sub">Boa sorte na Summoner's Rift.</p>
+    <button class="btn hidden" data-act="reconnect" id="reconnect-btn">RECONECTAR</button>
+    <div id="live" style="margin-top:22px"></div>
+  </section>
+
+  <section id="v-end" class="hidden">
+    <div class="emoji">🏁</div>
+    <div class="title" id="end-title">FIM DE JOGO</div>
+    <p class="sub" id="end-sub"></p>
+    <div id="honor-wrap" class="hidden">
+      <div class="card"><b>Honrar alguém</b><div class="hint" id="honor-left"></div><div class="honor" id="honor"></div></div>
+    </div>
+    <button class="btn big" style="margin-top:18px;margin-bottom:22px" data-act="playagain">JOGAR DE NOVO</button>
+    <div id="end-board"></div>
+  </section>
+</div>
+
+<!-- feitiços -->
+<div id="sheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><b id="sheet-title">Feitiço</b><button class="x" data-act="sheet-close">✕</button></div>
+    <div class="spellgrid" id="spellgrid"></div>
+  </div>
+</div>
+
+<!-- trocas com aliados -->
+<div id="swap-sheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><b id="swap-title"></b><button class="x" data-act="swap-close" aria-label="Fechar">✕</button></div>
+    <div id="swap-rows"></div>
+  </div>
+</div>
+
+<!-- chat -->
+<div id="chat-sheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><button class="x hidden" id="dm-back" data-act="dm-back" aria-label="Voltar pros amigos">‹</button><b id="chat-title">Chat</b><button class="x" data-act="chat-close" aria-label="Fechar">✕</button></div>
+    <div class="chips hidden" id="chat-tabs"><button class="chip" data-ctab="room">Grupo</button><button class="chip" data-ctab="dm">Amigos</button></div>
+    <div id="dm-pane" class="hidden">
+      <input class="search" id="dm-search" placeholder="Buscar amigo" aria-label="Buscar amigo" autocomplete="off">
+      <div id="dm-list"></div>
+    </div>
+    <div id="chat-log" role="log"></div>
+    <form class="chat-in" id="chat-form">
+      <input class="search" id="chat-text" maxlength="500" placeholder="Mensagem" aria-label="Mensagem" autocomplete="off" enterkeyhint="send">
+      <button class="small-btn accent" id="chat-send">Enviar</button>
+    </form>
+  </div>
+</div>
+
+<!-- amigos -->
+<div id="friends-sheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><b>Convidar amigos</b><button class="x" data-act="friends-close" aria-label="Fechar">✕</button></div>
+    <div id="friends"></div>
+  </div>
+</div>
+
+<!-- partida do histórico -->
+<div id="game-sheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><b id="gs-title"></b><button class="x" data-act="game-close" aria-label="Fechar">✕</button></div>
+    <div id="gs-body"></div>
+  </div>
+</div>
+
+<!-- plano -->
+<div id="plan-sheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><b>Plano de bans e picks</b><button class="x" data-act="plan-close" aria-label="Fechar">✕</button></div>
+    <div class="chips lanes" id="plan-lanes"></div>
+    <div class="chips" id="plan-kinds"><button class="chip" data-plankind="ban">Banir</button><button class="chip" data-plankind="pick">Escolher</button></div>
+    <div class="plan-row" id="plan-list"></div>
+    <input class="search" id="plan-search" placeholder="Buscar campeão…" aria-label="Buscar campeão" autocomplete="off">
+    <div class="champs" id="plan-grid"></div>
+  </div>
+</div>
+
+<!-- avisos -->
+<div id="notify-sheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><b>Avisos no celular</b><button class="x" data-act="notify-close" aria-label="Fechar">✕</button></div>
+    <button class="toggle" data-act="notify-toggle" style="width:100%;justify-content:space-between;margin-bottom:14px">Avisar com o celular bloqueado <span class="switch" id="notify-switch"></span></button>
+    <div id="notify-steps" class="hidden">
+      <ol class="steps"><li>Instale o app gratuito <b>ntfy</b> (Play Store ou App Store) e permita as notificações.</li><li>No ntfy, toque em <b>+</b> e cole o nome do canal abaixo.</li><li>Volte aqui e toque em <b>Testar</b>.</li></ol>
+      <code class="topic" id="notify-topic"></code>
+      <div class="grid2"><button class="btn ghost" data-act="notify-copy">Copiar nome</button><button class="btn" data-act="notify-test">Testar</button></div>
+    </div>
+    <div class="hint">Os avisos passam pela internet, pelo ntfy.sh, só com textos como "Partida encontrada". Nomes e mensagens não são enviados. Não divulgue o nome do canal: quem souber consegue ver os avisos.</div>
+  </div>
+</div>
+
+<!-- pool -->
+<div id="pool-sheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><b>★ Minha pool <span id="pool-count"></span></b><button class="x" data-act="pool-close" aria-label="Fechar">✕</button></div>
+    <div class="label">Toque num campeão pra adicionar ou tirar.<span id="pool-demo"></span></div>
+    <input class="search" id="pool-search" placeholder="Buscar campeão…" autocomplete="off">
+    <div class="champs" id="pool-grid"></div>
+  </div>
+</div>
+
+<!-- editor de runas -->
+<div id="ed" class="sheet-bg hidden">
+  <div class="sheet">
+    <div class="sheet-head"><b>Editor de runas</b><button class="x" data-act="ed-close">✕</button></div>
+    <div class="row" style="margin-bottom:8px">
+      <select id="ed-page"></select>
+      <button class="small-btn" data-act="ed-rec" id="ed-rec">⚡ Recomendadas</button>
+    </div>
+    <input class="search" id="ed-name" maxlength="25" placeholder="Nome da página">
+    <div class="label">Árvore principal</div>
+    <div class="trees" id="ed-prim"></div>
+    <div id="ed-prim-rows"></div>
+    <div class="divider"></div>
+    <div class="label">Árvore secundária (escolha 2)</div>
+    <div class="trees" id="ed-sub"></div>
+    <div id="ed-sub-rows"></div>
+    <div class="divider"></div>
+    <div class="label">Fragmentos</div>
+    <div id="ed-shards"></div>
+    <div class="info" id="ed-info">Toque numa runa pra escolher e ver o que ela faz.</div>
+    <button class="btn" id="ed-save" data-act="ed-save">SALVAR E USAR</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ---------- token ----------
+const qs = new URLSearchParams(location.search);
+let TOKEN = qs.get('t');
+const DEMO = qs.has('demo');  // ?demo=1: simulação em demo.js, nada vai pro LoL
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+if (TOKEN) store.set('lolremote_token', TOKEN); else TOKEN = store.get('lolremote_token');
+
+const QUEUES = [
+  [420, 'Ranqueada Solo/Duo'], [440, 'Ranqueada Flex'],
+  [400, 'Normal'], [480, 'Partida Rápida'],
+  [450, 'ARAM'], [2400, 'ARAM: Desordem'], [1700, 'Arena'],
+];
+let queuesKey = '';
+function renderQueues(list) {
+  const q = list && list.length ? list.map(x => [x.id, x.name]) : QUEUES;
+  const key = JSON.stringify(q);
+  if (key === queuesKey) return;
+  queuesKey = key;
+  $('#queues').innerHTML = q.map(([id, n]) => `<button class="queue" data-q="${id}">${esc(n)}</button>`).join('');
+}
+const POS = [['TOP','Topo'],['JUNGLE','Selva'],['MIDDLE','Meio'],['BOTTOM','Atirador'],['UTILITY','Suporte'],['FILL','Qualquer']];
+const POS_NAME = Object.fromEntries(POS);
+const LANES = [['POOL', '★ Pool'], ['ALL', 'Todos'], ...POS.filter(([v]) => v !== 'FILL')];
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// ---------- imagens: CDN (rápido, direto da internet) com o PC como reserva ----------
+const CDN = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/';
+const proxy = p => `/img?p=${encodeURIComponent(p)}&t=${encodeURIComponent(TOKEN || '')}`;
+function im(p, alt = '') {
+  if (!p) return '';
+  const cdn = CDN + p.replace(/^\/lol-game-data\/assets\//i, '').toLowerCase();
+  return `<img loading="lazy" src="${cdn}" data-fb="${esc(proxy(p))}" alt="${esc(alt)}">`;
+}
+const champIm = id => id ? im(`/lol-game-data/assets/v1/champion-icons/${id}.png`) : '';
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t.tagName === 'IMG' && t.dataset.fb) { const fb = t.dataset.fb; delete t.dataset.fb; t.src = fb; }
+}, true);
+
+// ---------- estado ----------
+let st = null, offset = 0;
+const srvNow = () => Date.now() + offset;
+let B = null, champById = {}, spellById = {}, styleById = {}, bundleBusy = false, bundleFresh = false;
+let actionKey = null, selected = null, spellSlot = null, lastTeams = '', lastGrid = '';
+let lane = 'ALL', hasLanes = false, recPages = [], recKey = null, recMsg = '';
+let pool = [], preferPool = false;
+let swapMate = null, swapPending = [], swapBusy = false, lastMe = null;
+let locking = false;  // esperando o LoL confirmar o TRAVAR/BANIR
+let runePages = [], runesLoadedFor = null, wasHot = false, wasReady = false;
+
+// ---------- api ----------
+async function api(path, method = 'GET', body) {
+  if (DEMO) return Demo.api(path, method, body);
+  const r = await fetch(path, {
+    method,
+    headers: { 'X-Token': TOKEN || '', 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try { data = await r.json(); } catch (e) {}
+  if (r.status === 401) throw Object.assign(new Error('token'), { auth: true });
+  return { status: r.status, data: data || {} };
+}
+async function act(path, body) {
+  try {
+    const { data } = await api(path, 'POST', body || {});
+    if (data.ok === false) toast(data.error || 'Falhou', true);
+    return data;
+  } catch (e) { toast('Sem conexão com o PC', true); return { ok: false }; }
+}
+let toastT;
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast' + (err ? ' err' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+// ---------- dados estáticos (guardados no celular) ----------
+function setBundle(b) {
+  B = b;
+  champById = Object.fromEntries(b.champions.map(c => [c.id, c]));
+  spellById = Object.fromEntries(b.spells.map(s => [s.id, s]));
+  styleById = Object.fromEntries(b.styles.map(s => [s.id, s]));
+  $('#champs').innerHTML = b.champions.map(c =>
+    `<button class="champ" data-c="${c.id}" data-l="${(c.lanes || []).join(' ')}" data-n="${norm(c.name)} ${norm(c.alias)}">${champIm(c.id)}<span>${esc(c.name)}</span></button>`).join('')
+    + '<div class="sub none hidden" id="champs-none">Nenhum campeão aqui.</div>';
+  $('#pool-grid').innerHTML = b.champions.filter(c => c.id < 10000).map(c =>
+    `<button class="pchamp" data-pool="${c.id}" data-n="${norm(c.name)} ${norm(c.alias)}">${champIm(c.id)}<span>${esc(c.name)}</span></button>`).join('');
+  $('#plan-grid').innerHTML = $('#pool-grid').innerHTML.replaceAll('data-pool=', 'data-plan=');
+  renderPlan();
+  renderPool();
+  hasLanes = b.champions.some(c => (c.lanes || []).length);
+  lastGrid = ''; lastTeams = '';
+  filterChamps();
+  if (st) render();
+  if (!$('#ed').classList.contains('hidden')) renderEditor();
+}
+function loadBundleCache() {
+  try { const c = JSON.parse(store.get('lolremote_bundle')); if (c && c.champions) setBundle(c); } catch (e) {}
+}
+async function loadBundle() {
+  if (bundleBusy || bundleFresh) return;
+  bundleBusy = true;
+  try {
+    const { status, data } = await api('/api/static');
+    if (status === 200 && data.champions) {
+      bundleFresh = true;
+      if (JSON.stringify(B) !== JSON.stringify(data)) setBundle(data);
+      if (!DEMO) store.set('lolremote_bundle', JSON.stringify(data));
+    }
+  } catch (e) {}
+  bundleBusy = false;
+}
+
+// ---------- conexão em tempo real ----------
+let es = null, lastMsg = 0;
+function onState(d) {
+  if (d.serverNow) offset = d.serverNow - Date.now();
+  st = d; render();
+}
+function connectSSE() {
+  if (es) es.close();
+  es = new EventSource('/api/events?t=' + encodeURIComponent(TOKEN));
+  lastMsg = Date.now();
+  es.onmessage = e => { lastMsg = Date.now(); try { onState(JSON.parse(e.data)); } catch (x) {} };
+  es.addEventListener('ping', () => { lastMsg = Date.now(); });
+  es.onerror = () => setStatus(false, 'reconectando…');
+}
+async function refreshOnce() {
+  try {
+    const { data } = await api('/api/state');
+    onState(data);
+    return true;
+  } catch (e) {
+    if (e.auth) { showError('Token inválido. Abra de novo pelo link/QR do terminal.'); return false; }
+    setStatus(false, 'PC offline');
+    if (!st) showError('Não achei o servidor no PC. Ele está rodando e no mesmo Wi-Fi?');
+    return null;
+  }
+}
+function startDemo() {
+  const s = document.createElement('script');
+  const err = () => showError('Não consegui abrir o modo demo. Reinicie o servidor (iniciar.bat) e tente de novo.');
+  s.src = '/demo.js';
+  s.onerror = err;
+  s.onload = () => fetch('/demo.json').then(r => r.json()).then(d => { Demo.start(d); loadPlan(); loadNotify(); }).catch(err);
+  document.head.appendChild(s);
+}
+async function start() {
+  if (DEMO) return startDemo();
+  if (!TOKEN) return showError('Abra pelo link ou QR code que aparece no terminal do PC.');
+  loadBundleCache();
+  const ok = await refreshOnce();
+  if (ok === false) return;
+  loadPool(); loadPlan(); loadNotify();
+  connectSSE();
+  setInterval(() => {
+    if (!document.hidden && Date.now() - lastMsg > 25000) { connectSSE(); refreshOnce(); }
+  }, 5000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    refreshOnce(); loadPool(); loadPlan(); loadNotify();
+    if (!es || es.readyState === 2 || Date.now() - lastMsg > 20000) connectSSE();
+  });
+}
+
+function show(id) { $$('section').forEach(s => s.classList.toggle('hidden', s.id !== 'v-' + id)); }
+function showError(msg) { $('#error-msg').textContent = msg; show('error'); setWhere('🔌', 'Sem conexão', ''); }
+function setStatus(on, txt) { $('#dot').classList.toggle('on', on); $('#status-txt').textContent = txt; }
+function setWhere(ic, t, s, hot) {
+  $('#where-ic').textContent = ic; $('#where-t').textContent = t; $('#where-s').textContent = s || '';
+  $('#where').classList.toggle('hot', !!hot);
+}
+const fmt = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+// ---------- render por fase ----------
+function render() {
+  if (!st) return;
+  $('#auto-switch').classList.toggle('on', !!st.autoAccept);
+  if (!st.connected) {
+    setStatus(false, 'LoL fechado'); setWhere('💤', 'LoL fechado', 'Abra o cliente pelo botão abaixo');
+    show('offline'); bundleFresh = false; return;
+  }
+  setStatus(true, DEMO ? 'simulação' : 'conectado');
+  loadBundle();
+  const p = st.phase;
+  renderInvites(); renderChat();
+  if (p !== 'ChampSelect') { actionKey = null; selected = null; lastTeams = ''; lastGrid = ''; lastOffer = ''; wasHot = false; recKey = null; recPages = [];
+    swapMate = null; swapPending = []; lastMe = null; $('#swap-sheet').classList.add('hidden'); }
+  if (p !== 'ReadyCheck') wasReady = false;
+  const qn = st.lobby ? st.lobby.queueName : '';
+
+  if (p === 'None') { setWhere('🏠', 'Início do cliente', 'Escolha um modo pra criar o lobby'); renderHome(); }
+  else if (p === 'Lobby') { setWhere('👥', 'No lobby', qn); renderHome(); }
+  else if (p === 'Matchmaking') { setWhere('🔎', 'Na fila', qn); renderQueue(); }
+  else if (p === 'ReadyCheck') { setWhere('⚡', 'Partida encontrada!', qn, true); renderReady(); }
+  else if (p === 'ChampSelect') renderChamp(st.champSelect);
+  else if (['WaitingForStats', 'PreEndOfGame', 'EndOfGame'].includes(p)) { setWhere('🏁', 'Fim de jogo', ''); renderEnd(); }
+  else if (p === 'Reconnect') {
+    setWhere('⚠️', 'Desconectado da partida', ''); show('game');
+    $('#game-title').textContent = 'DESCONECTADO'; $('#reconnect-btn').classList.remove('hidden');
+  } else if (p === 'InProgress' || p === 'GameStart') {
+    setWhere('⚔️', 'Em partida', ''); show('game');
+    $('#game-title').textContent = 'EM PARTIDA'; $('#reconnect-btn').classList.add('hidden');
+  } else { setWhere('⏳', p, ''); show('game'); $('#game-title').textContent = p.toUpperCase(); }
+
+  renderLive();
+  if (p === 'None' || p === 'Lobby') loadHistory(); else histFor = null;
+  if ((p === 'None' || p === 'Lobby' || p === 'ChampSelect') && runesLoadedFor !== p) { runesLoadedFor = p; loadRunes(); }
+  if (p !== 'None' && p !== 'Lobby' && p !== 'ChampSelect') runesLoadedFor = null;
+}
+
+function renderHome() {
+  show('home');
+  renderPenalty();
+  renderQueues(st.queues);
+  renderElo();
+  const lobby = st.lobby;
+  const qid = lobby ? lobby.queueId : null;
+  $$('.queue').forEach(b => b.classList.toggle('active', +b.dataset.q === qid));
+  $('#lobby').classList.toggle('hidden', !lobby);
+  if (!lobby) return;
+  $('#lobby-queue').textContent = lobby.queueName;
+  $('#positions').classList.toggle('hidden', !lobby.showPositions);
+  $$('#pos1 .chip').forEach(c => c.classList.toggle('active', c.dataset.p === lobby.first));
+  $$('#pos2 .chip').forEach(c => c.classList.toggle('active', c.dataset.p === lobby.second));
+  const hide2 = lobby.first === 'FILL';
+  $('#pos2').classList.toggle('hidden', hide2); $('#pos2-label').classList.toggle('hidden', hide2);
+  renderMembers(lobby);
+  $('#invite-btn').classList.toggle('hidden', !lobby.invited || lobby.canInvite === false);
+  const btn = $('#find-btn');
+  btn.disabled = !lobby.isLeader || wasBlocked;
+  btn.textContent = !lobby.isLeader ? 'SÓ O LÍDER INICIA' : wasBlocked ? 'FILA BLOQUEADA' : 'PROCURAR PARTIDA';
+}
+
+// ---------- punição de fila ----------
+let wasBlocked = false;
+const PEN_WHY = k => k === 'QUEUE_DODGER' ? 'saiu de uma seleção de campeões' :
+  /LEAVER|LOW_PRIORITY/.test(k) ? 'abandonou uma partida' : 'está com restrição de fila';
+const fmtLong = s => s >= 3600 ? `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}min` : fmt(s);
+function renderPenalty() {
+  const queue = st.phase === 'Matchmaking', box = $(queue ? '#low-prio' : '#penalty');
+  const list = (st.penalties || []).filter(p => p.endsAt > srvNow());
+  box.classList.toggle('hidden', !list.length);
+  const before = wasBlocked;
+  wasBlocked = !queue && !!list.length;
+  if (before && !wasBlocked && st.phase === 'Lobby') { toast('Fila liberada!'); buzz(200); }
+  if (!list.length) return;
+  const who = list.map(p => `${p.me ? 'Você' : esc(p.name || 'Alguém do grupo')} ${PEN_WHY(p.kind)}.`).join(' ');
+  putHtml(box.querySelector('.tx'), queue ? `<b>Baixa prioridade</b>${who} O LoL só começa a procurar quando o tempo acabar.`
+    : `<b>Fila bloqueada</b>${who}${list.some(p => p.me) ? '' : ' O grupo todo precisa esperar.'}`);
+  box.querySelector('.tm').textContent = fmtLong(Math.ceil((Math.max(...list.map(p => p.endsAt)) - srvNow()) / 1000));
+}
+
+function renderQueue() {
+  show('queue');
+  $('#queue-name').textContent = st.lobby ? st.lobby.queueName : '';
+  renderPenalty();
+}
+
+// ---------- convites ----------
+let invSeen = new Set(), invBusy = false;
+function renderInvites() {
+  const list = st.invites || [];
+  putHtml($('#invites'), list.map(i => `<div class="inv"><div><b>${esc(i.name)}</b> te chamou pra ${esc(i.queueName)}</div>
+    ${i.can ? `<button class="small-btn accent" data-inv="${esc(i.id)}" data-yes="1">Aceitar</button>` : ''}<button class="small-btn" data-inv="${esc(i.id)}">Recusar</button></div>`).concat((st.requests || []).map(r => `<div class="inv"><div><b>${esc(r.name)}</b> quer ser seu amigo</div>
+    <button class="small-btn accent" data-freq="${esc(r.id)}" data-yes="1">Aceitar</button><button class="small-btn" data-freq="${esc(r.id)}">Recusar</button></div>`)).join(''));
+  if (list.some(i => !invSeen.has(i.id))) buzz([150, 80, 150]);
+  invSeen = new Set(list.map(i => i.id));
+}
+async function answerInvite(d) {
+  if (invBusy) return;
+  invBusy = true;
+  await act('/api/invite/answer', { id: d.inv, accept: !!d.yes });
+  invBusy = false;
+}
+const FRIEND_STATUS = { inGame: 'Em partida', inQueue: 'Na fila', championSelect: 'Na seleção de campeões', spectating: 'Assistindo' };
+async function openFriends() {
+  $('#friends-sheet').classList.remove('hidden');
+  $('#friends').innerHTML = '<p class="sub">Carregando amigos…</p>';
+  let list = null;
+  try { list = (await api('/api/friends')).data.friends; } catch (e) {}
+  $('#friends').innerHTML = !list ? '<p class="sub">Não consegui ver seus amigos. Feche e tente de novo.</p>' :
+    list.length ? list.map(f => `<div class="friend"><div>${esc(f.name)}<small>${FRIEND_STATUS[f.status] || (f.status.startsWith('hosting') ? 'Num lobby' : f.away ? 'Ausente' : 'Livre')}</small></div>
+      <button class="small-btn accent" data-friend="${f.id}" ${f.in || f.invited ? 'disabled' : ''}>${f.in ? 'No grupo' : f.invited ? 'Convidado' : 'Convidar'}</button></div>`).join('')
+      : '<p class="sub">Nenhum amigo com o LoL aberto agora.</p>';
+}
+async function inviteFriend(b) {
+  b.disabled = true;
+  const d = await act('/api/invite', { id: +b.dataset.friend });
+  if (d.ok) b.textContent = 'Convidado'; else b.disabled = false;
+}
+
+// ---------- chat ----------
+let chatRoom = null, chatSeen = null;
+const chatOpen = () => !$('#chat-sheet').classList.contains('hidden');
+const CHAT_TITLE = { championSelect: 'Chat da seleção', postGame: 'Chat pós-jogo' };
+function chatWho(m) {
+  if (m.name) return esc(m.name);
+  const ally = m.cell != null && st.champSelect && st.champSelect.myTeam.find(x => x.cell === m.cell);
+  if (!ally) return 'Aliado';
+  const c = champById[ally.championId];
+  return champIm(ally.championId) + esc([POS_NAME[ally.position], c && c.name].filter(Boolean).join(', ') || 'Aliado');
+}
+let chatTab = 'room', dmWho = null, dmTimer = 0, dmLast = null, dmFriends = [], dmGroups = [], dmKey = '';
+const dmTime = at => {
+  const d = new Date(at), p = n => String(n).padStart(2, '0');
+  if (!at || isNaN(d)) return '';
+  const hour = `${p(d.getHours())}:${p(d.getMinutes())}`;
+  return d.toDateString() === new Date().toDateString() ? hour : `${p(d.getDate())}/${p(d.getMonth() + 1)} ${hour}`;
+};
+function drawLog(html) {
+  const log = $('#chat-log'), end = log.scrollHeight - log.scrollTop - log.clientHeight < 60, old = log.dataset.h;
+  putHtml(log, html);
+  if (end && old !== log.dataset.h) log.scrollTop = log.scrollHeight;
+}
+function renderChat() {
+  const c = st.chat, dm = st.dms;  // servidor antigo não manda dms: fica só o chat do grupo
+  $('#chat-btn').classList.toggle('hidden', !c && !dm);
+  if (!c) chatRoom = null;
+  else if (c.room !== chatRoom) { chatRoom = c.room; chatSeen = new Set(); }
+  if (dm) {
+    const reading = chatOpen() && dmWho && dmWho.id === dm.id;
+    if (dmLast !== null && dm.unread > dmLast && !reading) { toast(`${dm.from} te mandou mensagem`); buzz([80, 60, 80]); }
+    dmLast = dm.unread;
+  }
+  if (chatOpen() && (chatTab === 'room' ? !c : !dm)) closeChat();
+  const others = c ? c.messages.filter(m => !m.me).map(m => m.id) : [];
+  if (chatOpen() && chatTab === 'room') chatSeen = new Set(others);
+  const inRoom = others.filter(id => !chatSeen.has(id)).length, n = inRoom + (dm ? dm.unread : 0);
+  $('#chat-n').textContent = n > 9 ? '9+' : n; $('#chat-n').classList.toggle('hidden', !n);
+  if (!chatOpen()) return;
+  const inDm = chatTab === 'dm', list = inDm && !dmWho;
+  $('#chat-tabs').classList.toggle('hidden', !c || !dm || !!(inDm && dmWho));
+  $$('#chat-tabs .chip').forEach(b => b.classList.toggle('active', b.dataset.ctab === chatTab));
+  $('#chat-tabs [data-ctab=room]').textContent = `Grupo${inRoom ? ` (${inRoom})` : ''}`;
+  $('#chat-tabs [data-ctab=dm]').textContent = `Amigos${dm && dm.unread ? ` (${dm.unread})` : ''}`;
+  $('#dm-back').classList.toggle('hidden', !inDm || !dmWho);
+  $('#dm-pane').classList.toggle('hidden', !list);
+  $('#chat-log').classList.toggle('hidden', list); $('#chat-form').classList.toggle('hidden', list);
+  $('#chat-title').textContent = !inDm ? CHAT_TITLE[c.room] || 'Chat do grupo' : dmWho ? dmWho.name : 'Mensagens';
+  if (list && dmKey !== JSON.stringify(dm)) loadDms();
+  if (inDm) return;
+  drawLog(c.messages.map(m => `<div class="msg ${m.me ? 'me' : ''}">${m.me ? '' : `<b>${chatWho(m)}</b>`}${esc(m.text)}</div>`).join('')
+    || '<p class="sub">Ninguém falou nada ainda.</p>');
+}
+function openChat() {
+  const c = st.chat, dm = st.dms;
+  // abre onde tem novidade; sem grupo, vai direto pros amigos
+  const roomNew = c && c.messages.some(m => !m.me && !(chatSeen && chatSeen.has(m.id)));
+  $('#chat-sheet').classList.remove('hidden');
+  setChatTab(!c || (dm && dm.unread && !roomNew) ? 'dm' : 'room');
+}
+function setChatTab(tab, who = null) {
+  chatTab = tab; dmWho = who; dmKey = '';
+  clearTimeout(dmTimer);
+  $('#chat-text').value = '';  // rascunho nunca vai pra outra pessoa
+  putHtml($('#chat-log'), who ? '<p class="sub">Carregando mensagens…</p>' : '');
+  renderChat();
+  $('#chat-log').scrollTop = 1e6;
+  if (who) loadDm(who);
+}
+function closeChat() { $('#chat-sheet').classList.add('hidden'); $('#chat-text').blur(); clearTimeout(dmTimer); dmWho = null; }
+const DM_ON = { away: 'Ausente', mobile: 'Riot Mobile', offline: 'Offline' };
+async function loadDms() {
+  dmKey = JSON.stringify(st.dms);
+  if (!dmFriends.length) putHtml($('#dm-list'), '<p class="sub">Carregando amigos…</p>');
+  let list = null, groups = [];
+  try { ({ friends: list, groups } = (await api('/api/dms')).data); } catch (e) {}
+  if (!list) { if (!dmFriends.length) putHtml($('#dm-list'), '<p class="sub">Não consegui ver seus amigos. Feche e tente de novo.</p>'); return; }
+  dmFriends = list; dmGroups = groups; drawDms();
+}
+function drawDms() {
+  const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = flat($('#dm-search').value.trim());
+  const show = dmFriends.filter(f => flat(f.name).includes(q));
+  const row = f => {
+    const off = f.on === 'offline';
+    const what = f.unread && f.last || DM_ON[f.on] || (f.lol ? FRIEND_STATUS[f.status] || 'Online' : 'Em outro jogo');
+    return `<button class="friend dm ${off ? 'off' : ''}" data-dm="${esc(f.id)}"><span class="av">${im(`/lol-game-data/assets/v1/profile-icons/${+f.icon}.jpg`)}<span class="st ${off ? '' : DM_ON[f.on] ? 'mid' : 'on'}"></span></span>
+      <div>${esc(f.name)}<small>${esc(what)}</small></div>${f.unread ? `<i>${f.unread > 9 ? '9+' : f.unread}</i>` : ''}</button>`;
+  };
+  const fresh = show.filter(f => f.unread);
+  putHtml($('#dm-list'), (fresh.length ? `<div class="label">Mensagens novas</div>${fresh.map(row).join('')}` : '') + dmGroups.map(g => {
+    const all = dmFriends.filter(f => f.group === g.id), mine = show.filter(f => f.group === g.id), open = !!q || !dmShut.has(g.id);
+    if (q && !mine.length) return '';
+    return `<button class="dgroup" data-dgroup="${+g.id}" aria-expanded="${open}">${esc(g.name)} (${all.filter(f => f.on !== 'offline').length}/${all.length})</button>${open ? mine.map(row).join('') : ''}`;
+  }).join('') || `<p class="sub">${q ? 'Nenhum amigo com esse nome.' : 'Sua lista de amigos está vazia.'}</p>`);
+}
+let dmShut = new Set();  // grupos fechados, lembrados neste celular
+try { dmShut = new Set(JSON.parse(localStorage.getItem('dmShut')) || []); } catch (e) {}
+function toggleGroup(id) {
+  dmShut.has(id) ? dmShut.delete(id) : dmShut.add(id);
+  try { localStorage.setItem('dmShut', JSON.stringify([...dmShut])); } catch (e) {}
+  drawDms();
+}
+async function loadDm(who) {
+  clearTimeout(dmTimer);
+  let d = null;
+  try { d = (await api('/api/dm?id=' + encodeURIComponent(who.id))).data; } catch (e) {}
+  if (dmWho !== who || !chatOpen()) return;  // já saiu dessa conversa
+  if (d && d.messages) {
+    drawLog(d.messages.map(m => `<div class="msg ${m.me ? 'me' : ''}">${esc(m.text)}<small>${dmTime(m.at)}</small></div>`).join('')
+      || '<p class="sub">Nenhuma mensagem ainda. Manda a primeira.</p>');
+  } else if ($('#chat-log').textContent.startsWith('Carregando')) putHtml($('#chat-log'), '<p class="sub">Não consegui abrir as mensagens. Tentando de novo…</p>');
+  clearTimeout(dmTimer);
+  dmTimer = setTimeout(() => loadDm(who), 2000);
+}
+$('#dm-search').addEventListener('input', drawDms);
+$('#chat-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const box = $('#chat-text'), text = box.value.trim();
+  if (!text || $('#chat-send').disabled) return;
+  $('#chat-send').disabled = true;
+  const who = dmWho;
+  const d = await (who ? act('/api/dm', { id: who.id, text }) : act('/api/chat', { text }));
+  $('#chat-send').disabled = false;
+  if (!d.ok || dmWho !== who) return;
+  if (box.value.trim() === text) box.value = '';
+  if (who) await loadDm(who);
+  $('#chat-log').scrollTop = 1e6;
+});
+
+// ---------- skins e chromas ----------
+let skinWant = 0;
+function renderSkins(cs) {
+  const list = cs.skins || [], cur = skinWant || cs.me.skin;
+  $('#skins-wrap').classList.toggle('hidden', !(list.length > 1 || list.some(k => k.kids.length)));
+  const mine = list.find(k => k.id === cur || k.kids.some(c => c.id === cur));
+  const box = $('#skins'), first = box.dataset.champ !== String(cs.me.championId);
+  putHtml(box, list.map(k => `<button class="skin ${k === mine ? 'on' : ''}" data-skin="${k.id}" aria-pressed="${k === mine}">${im(k.img)}${esc(k.name)}</button>`).join(''));
+  if (first && list.length) { box.dataset.champ = cs.me.championId; const on = box.querySelector('.on'); box.scrollLeft = on ? on.offsetLeft - box.offsetLeft - 90 : 0; }
+  const kids = mine ? mine.kids : [];
+  $('#chroma-wrap').classList.toggle('hidden', !kids.length);
+  putHtml($('#chromas'), kids.length ? [{ id: mine.id, name: 'Original', img: mine.img, colors: [] }, ...kids].map(c =>
+    `<button class="chroma ${c.id === cur ? 'on' : ''}" data-skin="${c.id}" title="${esc(c.name)}" aria-label="${esc(c.name)}" aria-pressed="${c.id === cur}"${
+      c.colors.length ? ` style="background:linear-gradient(135deg,${c.colors[0]} 50%,${c.colors[1] || c.colors[0]} 50%)"></button>` : `>${im(c.img)}</button>`}`).join('') : '');
+}
+async function pickSkin(id) {
+  if (skinWant || !st || !st.champSelect || id === st.champSelect.me.skin) return;
+  skinWant = id; renderSkins(st.champSelect);  // mostra na hora; se o LoL recusar, volta
+  const d = await act('/api/skin', { skinId: id });
+  if (d.ok && st.champSelect) st.champSelect.me.skin = id;
+  skinWant = 0;
+  if (st && st.champSelect) renderSkins(st.champSelect);
+}
+
+// ---------- placar, honra e histórico ----------
+const kilo = n => n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + ' mil' : String(n);
+function boardHtml(b) {
+  return b.teams.map((t, i) => `<div class="board"><div class="bhead ${t.mine || (i === 0 && !b.teams.some(x => x.mine)) ? '' : 'foe'}"><span>${t.mine ? 'Seu time' : b.teams.length > 2 ? `Time ${i + 1}` : 'Inimigos'}</span><span>${t.kills} abates</span></div>
+    ${t.players.map(p => `<div class="brow ${p.me ? 'me' : ''} ${p.dead ? 'dead' : ''}"><div class="bic">${champIm(p.champ)}<i>${p.level}</i></div>
+      <div><div class="bname">${p.me ? 'Você' : esc(p.name || p.champName || (champById[p.champ] || {}).name || '')}</div><div class="bitems">${p.items.map(x => im(x)).join('')}</div></div>
+      <div class="bnum">${p.k} / ${p.d} / ${p.a}<small>${p.cs} CS${p.gold ? `, ${kilo(p.gold)} ouro` : ''}</small>${p.dmg ? `<small>${kilo(p.dmg)} de dano</small>` : ''}</div></div>`).join('')}</div>`).join('');
+}
+function renderLive() {
+  const b = st.phase === 'InProgress' ? st.live : null;
+  putHtml($('#live'), b ? boardHtml(b) : '');
+}
+let honorBusy = false;
+function renderEnd() {
+  show('end');
+  const e = st.end || {}, b = e.board, h = e.honor;
+  $('#end-title').textContent = !b || b.win == null ? 'FIM DE JOGO' : b.win ? 'VITÓRIA' : 'DERROTA';
+  $('#end-sub').textContent = b && b.length ? `Partida de ${fmt(b.length)}` : '';
+  const face = document.querySelector('#v-end .face');
+  if (face) face.dataset.m = b && b.win === false ? 'lingua' : 'ri';
+  $('#honor-wrap').classList.toggle('hidden', !h);
+  if (h) {
+    $('#honor-left').textContent = h.left ? `Toque em quem jogou bem. ${h.left === 1 ? 'Falta 1 voto.' : `Faltam ${h.left} votos.`}` : 'Votos usados. Valeu!';
+    putHtml($('#honor'), h.players.map(p => `<button class="hon ${p.done ? 'done' : ''}" data-honor="${esc(p.puuid)}" ${p.done || !h.left ? 'disabled' : ''}>${champIm(p.champ)}<span>${p.done ? '♥ ' : ''}${esc(p.name || (champById[p.champ] || {}).name || '')}</span></button>`).join(''));
+  }
+  putHtml($('#end-board'), b ? boardHtml(b) : '');
+}
+async function honor(b) {
+  if (honorBusy) return;
+  honorBusy = true; b.disabled = true;
+  const d = await act('/api/honor', { puuid: b.dataset.honor });
+  if (d.ok) toast('Honra enviada'); else b.disabled = false;
+  honorBusy = false;
+}
+let histFor = null;
+async function loadHistory() {
+  if (histFor) return;
+  histFor = 'ok';
+  let games = [];
+  try { games = (await api('/api/history')).data.games || []; } catch (e) {}
+  $('#hist-wrap').classList.toggle('hidden', !games.length);
+  $('#hist').innerHTML = games.slice(0, 5).map(g => {
+    const p = g.teams[0] && g.teams[0].players.find(x => x.me);
+    return p ? `<button class="hist" data-game="${g.id}"><div class="bic">${champIm(p.champ)}</div><div><b class="${g.win ? 'w' : 'l'}">${g.win ? 'Vitória' : 'Derrota'}</b><small>${esc(g.queueName)}</small></div>
+      <div class="bnum">${p.k} / ${p.d} / ${p.a}<small>${fmt(g.length)}</small></div></button>` : '';
+  }).join('');
+}
+async function openGame(id) {
+  $('#gs-title').textContent = 'Partida'; $('#gs-body').innerHTML = '<p class="sub">Carregando placar…</p>';
+  $('#game-sheet').classList.remove('hidden');
+  let b = null;
+  try { b = (await api('/api/game?id=' + id)).data; } catch (e) {}
+  if (!b || !b.teams) { $('#gs-body').innerHTML = '<p class="sub">Não consegui abrir essa partida. Feche e tente de novo.</p>'; return; }
+  $('#gs-title').textContent = `${b.win ? 'Vitória' : 'Derrota'}, ${fmt(b.length)}`;
+  $('#gs-body').innerHTML = boardHtml(b);
+}
+
+function renderReady() {
+  show('ready');
+  const rc = st.readyCheck || {};
+  const answered = rc.response && rc.response !== 'None';
+  $('#ready-buttons').classList.toggle('hidden', !!answered);
+  $('#ready-msg').classList.toggle('hidden', !answered);
+  $('#ready-msg').textContent = rc.response === 'Accepted' ? '✓ Aceita! Esperando os outros…' : 'Recusada.';
+  if (!wasReady && !answered) buzz([200, 100, 200]);
+  wasReady = true;
+}
+
+function csInfo(cs) {
+  const ph = cs.timer.phase, t = cs.turn;
+  if (ph === 'PLANNING') return { ic: '📝', where: 'Seleção · Planejamento', banner: 'Planejamento: declare seu campeão' };
+  if (ph === 'FINALIZATION') return { ic: '🧩', where: 'Seleção · Finalização', banner: 'Finalização: ajuste runas e feitiços' };
+  if (ph === 'GAME_STARTING') return { ic: '🚀', where: 'Carregando partida', banner: 'Carregando partida…' };
+  if (!t) return { ic: '🎯', where: 'Seleção de campeões', banner: cs.bench.length ? 'Escolha aleatória' : 'Aguardando…' };
+  const ban = t.type === 'ban';
+  const stage = ban ? 'Fase de banimento' : 'Fase de escolhas';
+  if (t.mine) return { ic: ban ? '🚫' : '🎯', where: `Seleção · ${stage}`, banner: ban ? 'SUA VEZ DE BANIR' : 'SUA VEZ DE ESCOLHER', hot: true };
+  const who = t.ally ? 'Aliados' : 'Inimigos';
+  let banner = `${who} ${ban ? 'banindo' : 'escolhendo'}…`;
+  if (ban && cs.myBanPending) banner += ' (você bane em seguida)';
+  return { ic: ban ? '🚫' : '🎯', where: `Seleção · ${stage}`, banner, enemy: !t.ally };
+}
+
+function slotHtml(m, enemy, swaps = []) {
+  const label = m.me ? 'Você' : enemy ? '' : (POS_NAME[m.position] || m.position || '');
+  const mine = swaps.filter(s => s.cell === m.cell);
+  const tag = mine.length ? 'button' : 'div';
+  return `<${tag} class="slot ${m.locked ? '' : 'hover'} ${m.me ? 'me' : ''}" ${mine.length ? `data-mate="${m.cell}"` : ''}>
+    <div class="ic">${champIm(m.championId)}${m.order ? `<span class="ord">${m.order}º</span>` : ''}${
+      mine.some(s => s.state === 'AVAILABLE') ? '<span class="sw">⇄</span>' : ''}</div><div class="pos">${esc(label) || '&nbsp;'}</div></${tag}>`;
+}
+
+// ---------- trocas com aliados (rota, campeão, ordem) ----------
+const champName = id => (champById[id] || {}).name || '';
+const mateName = m => POS_NAME[m.position] || champName(m.championId) || 'Aliado';
+const SWAP_KINDS = {
+  position: { t: 'Rota', what: 'de rota', get: m => POS_NAME[m.position] || '', no: 'Indisponível agora' },
+  champion: { t: 'Campeão', what: 'de campeão', get: m => champName(m.championId), no: 'Só depois que os dois travarem' },
+  order: { t: 'Ordem de escolha', what: 'de ordem', get: m => m.order ? `${m.order}º` : '', no: 'Indisponível agora' },
+};
+const swapBtn = (s, action, label, cls) =>
+  `<button class="${cls}" data-swap="${action}" data-kind="${s.kind}" data-id="${s.id}" data-cell="${s.cell}" ${swapBusy ? 'disabled' : ''}>${label}</button>`;
+function putHtml(el, h) { if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } }
+
+function renderSwaps(cs) {
+  const swaps = cs.swaps || [];
+  const me = cs.myTeam.find(m => m.me), mate = c => cs.myTeam.find(m => m.cell === c);
+  if (!me) return;
+  $('#swap-hint').classList.toggle('hidden', !swaps.some(s => s.state === 'AVAILABLE'));
+
+  // pedidos em andamento
+  const open = swaps.filter(s => (s.state === 'SENT' || s.state === 'RECEIVED') && mate(s.cell));
+  putHtml($('#swap-bar'), open.map(s => {
+    const k = SWAP_KINDS[s.kind], m = mate(s.cell), name = esc(mateName(m));
+    const deal = `<b>${esc(k.get(me)) || '—'} → ${esc(k.get(m)) || '—'}</b>`;
+    return s.state === 'RECEIVED'
+      ? `<div class="sreq">⇄ <b>${name}</b> quer trocar ${k.what} com você: ${deal}<div class="grid2">${swapBtn(s, 'accept', 'Aceitar', 'btn ok')}${swapBtn(s, 'decline', 'Recusar', 'btn bad')}</div></div>`
+      : `<div class="sreq">⏳ Pedido de troca ${k.what} enviado pra <b>${name}</b>: ${deal}<div style="margin-top:10px">${swapBtn(s, 'cancel', 'Cancelar pedido', 'btn ghost')}</div></div>`;
+  }).join(''));
+
+  // avisa quando um pedido chega ou termina
+  const now = { cell: me.cell, position: me.position, champion: me.championId };
+  const same = (a, b) => a.kind === b.kind && a.state === b.state;
+  if (open.some(s => s.state === 'RECEIVED' && !swapPending.some(p => same(p, s)))) buzz([150, 80, 150]);
+  for (const p of swapPending) {
+    if (!lastMe || open.some(s => same(s, p))) continue;
+    const done = p.kind === 'order' ? now.cell !== lastMe.cell : now[p.kind] !== lastMe[p.kind];
+    if (done) toast(`Troca feita ✓ ${SWAP_KINDS[p.kind].t}: ${SWAP_KINDS[p.kind].get(me)}`);
+    else if (p.state === 'SENT' && !p.quiet) toast('A troca não foi aceita');
+  }
+  // trocou de rota: a grade acompanha, se estava aberta na rota antiga
+  if (lastMe && lastMe.position !== now.position && lane === lastMe.position && POS_NAME[now.position]) { lane = now.position; filterChamps(); }
+  if (lastMe && lastMe.cell !== now.cell) swapMate = null;  // os assentos mudaram
+  const quiet = swapPending.filter(p => p.quiet);
+  swapPending = open.map(s => ({ kind: s.kind, state: s.state, quiet: quiet.some(q => same(q, s)) }));
+  lastMe = now;
+
+  // folha com as três opções
+  const m = swapMate === null ? null : mate(swapMate);
+  $('#swap-sheet').classList.toggle('hidden', !m);
+  if (!m) { swapMate = null; return; }
+  $('#swap-title').textContent = `Trocar com ${mateName(m)}`;
+  putHtml($('#swap-rows'), swaps.filter(s => s.cell === m.cell).map(s => {
+    const k = SWAP_KINDS[s.kind], a = k.get(me), b = k.get(m);
+    const btn = { AVAILABLE: () => swapBtn(s, 'request', 'Pedir', 'small-btn accent'), SENT: () => swapBtn(s, 'cancel', 'Cancelar', 'small-btn'),
+      RECEIVED: () => swapBtn(s, 'accept', 'Aceitar', 'small-btn accent') }[s.state];
+    const sub = s.state === 'BUSY' ? 'Ocupado com outro pedido' : btn ? (a || b ? `Você: ${a || '—'} → ${b || '—'}` : '') : k.no;
+    return `<div class="srow"><div><b>${k.t}</b><small>${esc(sub)}</small></div>${btn ? btn() : '<button class="small-btn" disabled>Pedir</button>'}</div>`;
+  }).join(''));
+}
+async function doSwap(d) {
+  if (swapBusy) return;
+  swapBusy = true;
+  if (d.swap === 'cancel') swapPending.forEach(p => { if (p.kind === d.kind) p.quiet = true; });
+  if (st && st.champSelect) renderSwaps(st.champSelect);
+  const r = await act('/api/swap', { kind: d.kind, id: +d.id, cell: +d.cell, action: d.swap });
+  swapBusy = false;
+  if (r.ok) { swapMate = null; if (d.swap === 'cancel') toast('Pedido cancelado'); }
+  if (st && st.champSelect) renderSwaps(st.champSelect);
+}
+
+function renderChamp(cs) {
+  show('champ');
+  if (!cs) { setWhere('🎯', 'Seleção de campeões', ''); return; }
+  const info = csInfo(cs);
+  setWhere(info.ic, info.where, cs.me.position ? `Sua rota: ${POS_NAME[cs.me.position] || cs.me.position}` : '', info.hot);
+  const bn = $('#cs-banner');
+  bn.textContent = info.banner;
+  bn.className = 'banner' + (info.hot ? ' hot' : '') + (info.enemy ? ' enemy' : '');
+  if (info.hot && !wasHot) buzz(300);
+  wasHot = !!info.hot;
+
+  const key = JSON.stringify([cs.myTeam, cs.theirTeam, cs.bans, cs.swaps, !!B]);
+  if (key !== lastTeams) {
+    lastTeams = key;
+    $('#team-ally').innerHTML = cs.myTeam.map(m => slotHtml(m, false, cs.swaps)).join('');
+    $('#team-enemy').innerHTML = cs.theirTeam.map(m => slotHtml(m, true)).join('');
+    $('#vs').classList.toggle('hidden', !cs.theirTeam.length);
+    $('#bans').classList.toggle('fit', cs.bans.ally.length + cs.bans.enemy.length <= 10);  // até 10 cabem numa linha
+    const a = cs.bans.ally.map(champIm).join(''), e = cs.bans.enemy.map(champIm).join('');
+    $('#bans').innerHTML = (a || e) ? `Bans: ${a}<span class="sep"></span>${e}` : '';
+  }
+
+  // seletor de campeão
+  const a = cs.action, ph = cs.timer.phase;
+  const showPicker = a && ph !== 'FINALIZATION' && ph !== 'GAME_STARTING';
+  $('#picker').classList.toggle('hidden', !showPicker);
+  if (showPicker) {
+    const k = `${a.id}:${a.type}`;
+    if (k !== actionKey) { actionKey = k; selected = null; $('#search').value = ''; lane = defaultLane(cs); filterChamps(); lastGrid = ''; }
+    const offer = a.type === 'pick' && cs.offer && cs.offer.length ? cs.offer : null;
+    $('#picker-title').textContent = a.type === 'ban' ? 'Banir campeão' :
+      offer ? 'Escolha uma das opções' : (a.inProgress ? 'Escolher campeão' : 'Declarar intenção');
+    $('#offer').classList.toggle('hidden', !offer);
+    $('#search').classList.toggle('hidden', !!offer);
+    $('#champs').classList.toggle('hidden', !!offer);
+    $('#lanes').classList.toggle('hidden', !!offer);
+    $('#pool-edit').classList.toggle('hidden', !!offer || lane !== 'POOL');
+    if (offer) renderOffer(cs, offer); else updateGrid(cs);
+    renderPlanBar(cs);
+    const lb = $('#lock-btn');
+    lb.textContent = a.type === 'ban' ? (locking ? 'BANINDO…' : 'BANIR') : (locking ? 'TRAVANDO…' : 'TRAVAR');
+    lb.classList.toggle('hidden', !a.inProgress);
+    lb.disabled = locking || !currentChoice(cs);
+  } else actionKey = null;
+  renderSwaps(cs);
+
+  // banco / reroll (ARAM)
+  const benchHtml = cs.bench.map(id => `<button class="b" data-bench="${id}">${champIm(id)}</button>`).join('')
+    + (cs.rerolls > 0 ? `<button class="small-btn" data-act="reroll">🎲 Rerolar (${cs.rerolls})</button>` : '');
+  $('#bench-wrap').classList.toggle('hidden', !benchHtml);
+  if ($('#bench').dataset.k !== benchHtml) { $('#bench').dataset.k = benchHtml; $('#bench').innerHTML = benchHtml; }
+
+  // você
+  const me = cs.me;
+  const mc = $('#me-champ');
+  if (mc.dataset.id !== String(me.championId)) { mc.dataset.id = me.championId; mc.innerHTML = champIm(me.championId); }
+  setSpellIcon('#spell1', me.spell1, 'D'); setSpellIcon('#spell2', me.spell2, 'F');
+  renderSkins(cs);
+  loadRecs(me);
+}
+
+function currentChoice(cs) {
+  const a = cs.action;
+  const c = selected || (a ? a.championId || (a.type === 'pick' ? cs.me.championId : 0) : 0);
+  return !c || cs.unavailable.includes(c) ? planChoice(cs) : c;  // banido/escolhido por outro: não dá pra travar
+}
+
+let lastOffer = '';
+function renderOffer(cs, offer) {
+  const choice = currentChoice(cs);
+  const key = JSON.stringify([offer, choice, cs.unavailable, !!B]);
+  if (key === lastOffer) return;
+  lastOffer = key;
+  const taken = new Set(cs.unavailable);
+  $('#offer').innerHTML = offer.map(id => {
+    const c = champById[id];
+    return `<button class="ocard ${id === choice ? 'sel' : ''} ${taken.has(id) ? 'taken' : ''}" data-c="${id}">
+      ${champIm(id)}<span>${esc(c ? c.name : '#' + id)}</span></button>`;
+  }).join('');
+}
+
+function updateGrid(cs) {
+  if (!B) return;
+  const a = cs.action;
+  const list = a.type === 'ban' ? cs.bannable : cs.pickable;
+  const choice = currentChoice(cs);
+  const key = JSON.stringify([a.type, list.length, cs.unavailable, choice]);
+  if (key === lastGrid) return;
+  lastGrid = key;
+  const allowed = list.length ? new Set(list) : null;
+  const taken = new Set(cs.unavailable);
+  $$('.champ').forEach(b => {
+    const id = +b.dataset.c;
+    // IDs 10000+ são cópias de modos especiais: só aparecem se o cliente disser que pode
+    b.classList.toggle('na', allowed ? !allowed.has(id) : id >= 10000);
+    b.classList.toggle('taken', taken.has(id));
+    b.classList.toggle('sel', id === choice);
+  });
+  filterChamps();
+}
+// escolher: abre na sua rota (ou na pool, se foi a última aba usada); banir: abre em todos
+function defaultLane(cs) {
+  const p = cs.me.position;
+  if (cs.action.type === 'pick' && preferPool && pool.length) return 'POOL';
+  return cs.action.type === 'pick' && LANES.some(([v]) => v === p) ? p : 'ALL';
+}
+// a busca vale pra todas as rotas; sem busca, filtra pela rota escolhida
+function filterChamps() {
+  const q = norm($('#search').value);
+  let n = 0;
+  $$('.champ').forEach(b => {
+    const ok = q ? b.dataset.n.includes(q) : lane === 'POOL' ? pool.includes(+b.dataset.c)
+      : !hasLanes || lane === 'ALL' || b.dataset.l.split(' ').includes(lane);
+    b.classList.toggle('nomatch', !ok);
+    if (ok && !b.classList.contains('na')) n++;
+  });
+  const none = $('#champs-none');
+  if (none) {
+    none.classList.toggle('hidden', n > 0);
+    none.textContent = !q && lane === 'POOL' && !pool.length ? 'Sua pool está vazia. Toque em Editar pool.' : 'Nenhum campeão aqui.';
+  }
+  $('#lanes').classList.toggle('off', !!q);
+  $$('#lanes .chip').forEach(c => {
+    c.classList.toggle('active', !q && c.dataset.lane === lane);
+    c.classList.toggle('hidden', !hasLanes && c.dataset.lane !== 'ALL' && c.dataset.lane !== 'POOL');
+  });
+}
+
+// ---------- elo ----------
+const TIER = { IRON: 'Ferro', BRONZE: 'Bronze', SILVER: 'Prata', GOLD: 'Ouro', PLATINUM: 'Platina', EMERALD: 'Esmeralda', DIAMOND: 'Diamante', MASTER: 'Mestre', GRANDMASTER: 'Grão-Mestre', CHALLENGER: 'Desafiante' };
+function renderElo() {
+  const list = st.elo || [];
+  $('#elo-wrap').classList.toggle('hidden', !list.length);
+  putHtml($('#elo'), list.map(q => {
+    const n = q.wins + q.losses, apex = /MASTER|CHALLENGER/.test(q.tier);
+    const rank = q.tier ? `${TIER[q.tier]}${apex ? '' : ' ' + q.div}, ${q.lp} PDL` : q.left && n ? `Faltam ${q.left} pra ter elo` : 'Sem elo';
+    const d = q.delta == null || !q.tier ? '' : `<div class="dl ${q.delta > 0 ? 'up' : q.delta < 0 ? 'dn' : ''}">${q.delta > 0 ? '+' : ''}${q.delta} PDL<small>${q.count > 1 ? `em ${q.count} partidas` : 'última partida'}</small></div>`;
+    return `<div class="elo"><div><b>${q.name}: ${rank}</b><small>${n ? `${q.wins} ${q.wins === 1 ? 'vitória' : 'vitórias'}, ${q.losses} ${q.losses === 1 ? 'derrota' : 'derrotas'} (${Math.round(q.wins / n * 100)}%)` : 'Nenhuma partida ainda'}</small></div>${d}</div>`;
+  }).join(''));
+}
+
+// ---------- grupo e pedidos de amizade ----------
+let sure = '', sureTimer = 0, memberBusy = false;
+function renderMembers(lobby) {
+  const lead = lobby.canKick && lobby.members.some(m => m.id && !m.me);
+  putHtml($('#members'), lobby.members.map(m => {
+    const btn = (a, text) => { const k = `${a}:${m.id}`; return `<button class="small-btn ${sure === k ? 'accent' : ''}" data-member="${k}">${sure === k ? 'Confirmar?' : text}</button>`; };
+    const name = `${m.leader ? '👑 ' : '• '}${esc(m.name)}`;
+    return lead ? `<div class="mem"><span>${name}</span>${m.me || !m.id ? '' : btn('promote', 'Dar liderança') + btn('kick', 'Remover')}</div>` : `<div>${name}</div>`;
+  }).concat((lobby.invited || []).map(n => `<div>Convite enviado: ${esc(n)}</div>`)).join(''));
+}
+async function memberAction(k) {
+  if (memberBusy) return;
+  clearTimeout(sureTimer);
+  const redraw = () => { if (st && st.lobby) renderMembers(st.lobby); };
+  if (sure !== k) { sure = k; sureTimer = setTimeout(() => { sure = ''; redraw(); }, 4000); return redraw(); }
+  sure = ''; memberBusy = true; redraw();
+  const [action, id] = k.split(':'), d = await act('/api/member', { id: +id, action });
+  memberBusy = false;
+  if (d.ok) toast(action === 'kick' ? 'Pessoa removida do grupo' : 'Liderança passada');
+}
+let reqBusy = false;
+async function answerRequest(d) {
+  if (reqBusy) return;
+  reqBusy = true;
+  const r = await act('/api/request', { id: d.freq, accept: !!d.yes });
+  reqBusy = false;
+  if (r.ok && d.yes) toast('Vocês agora são amigos');
+}
+
+// ---------- plano de bans e picks ----------
+let plan = null, planLane = 'MIDDLE', planKind = 'ban', planBusy = false;
+async function loadPlan() {
+  try { const { data } = await api('/api/plan'); if (data.plan) { plan = data.plan; renderPlan(); } } catch (e) {}
+}
+const PLAN_POS = () => POS.filter(([v]) => v !== 'FILL');
+function renderPlan() {
+  $('#plan-wrap').classList.toggle('hidden', !plan);
+  if (!plan) return;
+  const n = PLAN_POS().filter(([v]) => plan[v].ban.length || plan[v].pick.length).map(([, t]) => t);
+  $('#plan-home').textContent = n.length ? `Pronto pra: ${n.join(', ')}.` : 'Deixe salvo quem banir e escolher em cada rota. Na sua vez, a primeira opção livre já vem marcada.';
+  putHtml($('#plan-lanes'), PLAN_POS().map(([v, t]) => `<button class="chip ${v === planLane ? 'active' : ''}" data-planlane="${v}">${t}</button>`).join(''));
+  $$('#plan-kinds .chip').forEach(b => b.classList.toggle('active', b.dataset.plankind === planKind));
+  const ids = plan[planLane][planKind];
+  putHtml($('#plan-list'), ids.map((id, i) => `<button class="pl" data-plan="${id}" aria-label="Tirar ${esc(champById[id] ? champById[id].name : '')}">${champIm(id)}<i>${i + 1}</i></button>`).join('')
+    || `<div class="hint">Toque nos campeões na ordem que você prefere ${planKind === 'ban' ? 'banir' : 'jogar'}.</div>`);
+  $$('#plan-grid .pchamp').forEach(b => { const on = ids.includes(+b.dataset.plan); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function filterPlan() {
+  const q = norm($('#plan-search').value);
+  $$('#plan-grid .pchamp').forEach(b => b.classList.toggle('hidden', !!q && !b.dataset.n.includes(q)));
+}
+function openPlan() {
+  if (!B) return toast('Carregando dados do cliente…', true);
+  const first = st && st.lobby && st.lobby.first;
+  if (plan && plan[first]) planLane = first;
+  $('#plan-search').value = ''; filterPlan(); renderPlan(); loadPlan();
+  $('#plan-sheet').classList.remove('hidden');
+}
+async function togglePlan(id) {
+  if (planBusy) return;
+  planBusy = true;
+  const d = await act('/api/plan', { lane: planLane, kind: planKind, championId: id, add: !plan[planLane][planKind].includes(id) });
+  planBusy = false;
+  if (d.plan) { plan = d.plan; renderPlan(); if (st && st.champSelect) { lastGrid = ''; renderChamp(st.champSelect); } }
+}
+// primeira opção livre do plano. Só marca na tela: nada vai pro LoL antes de confirmar
+function planOk(cs, id) {
+  const ban = cs.action.type === 'ban', list = ban ? cs.bannable : cs.pickable;
+  if (cs.unavailable.includes(id) || (list.length && !list.includes(id))) return false;
+  return !cs.myTeam.some(m => !m.me && m.championId === id);  // aliado quer esse
+}
+const planIds = cs => plan && cs.action && cs.action.inProgress && !(cs.offer && cs.offer.length) && plan[cs.me.position] ? plan[cs.me.position][cs.action.type] || [] : [];
+const planChoice = cs => planIds(cs).find(id => planOk(cs, id)) || 0;
+function renderPlanBar(cs) {
+  const ids = planIds(cs), now = currentChoice(cs), pick = planChoice(cs);
+  $('#plan-bar').classList.toggle('hidden', !ids.length);
+  if (!ids.length) return;
+  const name = id => esc(champById[id] ? champById[id].name : ''), go = cs.action.type === 'ban' ? 'BANIR' : 'TRAVAR';
+  putHtml($('#plan-bar'), `${!pick ? 'Ninguém do seu plano está livre. Escolha na lista.' : now === pick ? `Do seu plano: <b>${name(pick)}</b>. Toque em ${go} pra confirmar.` : 'Seu plano pra essa rota:'}
+    <div class="plan-row">${ids.map((id, i) => `<button class="pl ${planOk(cs, id) ? '' : 'no'} ${id === now ? 'cur' : ''}" data-c="${id}" aria-label="${name(id)}" ${planOk(cs, id) ? '' : 'disabled'}>${champIm(id)}<i>${i + 1}</i></button>`).join('')}</div>`);
+}
+
+// ---------- avisos com o celular bloqueado ----------
+let notify = null;
+function renderNotify() {
+  $('#notify-wrap').classList.toggle('hidden', !notify);
+  if (!notify) return;
+  $('#notify-home').textContent = notify.on ? 'Ligado. O celular toca mesmo bloqueado.' : 'Toca quando achar partida, na sua vez de banir ou escolher e quando chegar mensagem.';
+  $('#notify-switch').classList.toggle('on', notify.on);
+  $('#notify-steps').classList.toggle('hidden', !notify.on);
+  $('#notify-topic').textContent = notify.topic;
+}
+async function loadNotify() {
+  try { const { data } = await api('/api/notify'); if (typeof data.on === 'boolean') { notify = data; renderNotify(); } } catch (e) {}
+}
+async function toggleNotify() {
+  const d = await act('/api/notify', { on: !notify.on });
+  if (typeof d.on === 'boolean') { notify = d; renderNotify(); }
+}
+async function copyTopic() {
+  let ok = false;
+  try { await navigator.clipboard.writeText(notify.topic); ok = true; } catch (e) {
+    // fora do https o navegador não libera a área de transferência: usa o jeito antigo
+    const r = document.createRange(), s = getSelection();
+    r.selectNodeContents($('#notify-topic')); s.removeAllRanges(); s.addRange(r);
+    try { ok = document.execCommand('copy'); } catch (e2) {}
+  }
+  toast(ok ? 'Nome do canal copiado' : 'Segure o dedo no nome pra copiar', !ok);
+}
+// com a página aberta na tela do celular não precisa tocar
+setInterval(() => { if (!DEMO && notify && notify.on && !document.hidden && matchMedia('(pointer:coarse)').matches) api('/api/here').catch(() => {}); }, 4000);
+
+// ---------- pool (seus mains, guardados no PC) ----------
+function setPool(ids) { pool = ids; renderPool(); filterChamps(); }
+async function loadPool() {
+  try { const { data } = await api('/api/pool'); if (Array.isArray(data.champions)) setPool(data.champions); } catch (e) {}
+}
+function renderPool() {
+  $('#pool-home').innerHTML = pool.map(champIm).join('') || '<div class="hint">Adicione aqui os campeões que você mais joga.</div>';
+  $('#pool-count').textContent = pool.length ? `(${pool.length})` : '';
+  $$('#pool-grid .pchamp').forEach(b => {
+    const on = pool.includes(+b.dataset.pool);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+}
+function filterPool() {
+  const q = norm($('#pool-search').value);
+  $$('#pool-grid .pchamp').forEach(b => b.classList.toggle('hidden', !!q && !b.dataset.n.includes(q)));
+}
+function openPool() {
+  if (!B) return toast('Carregando dados do cliente…', true);
+  loadPool();
+  $('#pool-search').value = ''; filterPool();
+  $('#pool-demo').textContent = DEMO ? ' No modo demo, a pool não é salva.' : '';
+  $('#pool-sheet').classList.remove('hidden');
+}
+async function togglePool(id) {
+  const d = await act('/api/pool', { championId: id, add: !pool.includes(id) });
+  if (Array.isArray(d.champions)) setPool(d.champions);
+  else if (d.ok !== false) toast('Reinicie o servidor (iniciar.bat) pra usar a pool', true);
+}
+
+function setSpellIcon(sel, id, key) {
+  const el = $(sel);
+  if (el.dataset.id === `${id}:${!!B}`) return;
+  el.dataset.id = `${id}:${!!B}`;
+  const s = spellById[id];
+  el.innerHTML = (s ? im(s.icon, s.name) : '') + `<span class="k">${key}</span>`;
+}
+
+function openSpellSheet(slot) {
+  const cs = st && st.champSelect;
+  if (!cs || !B) return;
+  spellSlot = slot;
+  let list = B.spells.filter(s => s.modes.includes(cs.gameMode));
+  // modos de ARAM rotativos (Desordem etc.) usam os feitiços do ARAM
+  if (!list.length && cs.mapId === 12) list = B.spells.filter(s => s.modes.includes('ARAM'));
+  if (!list.length) list = B.spells;
+  const cur = slot === 1 ? cs.me.spell1 : cs.me.spell2;
+  $('#sheet-title').textContent = `Feitiço ${slot === 1 ? 'D' : 'F'}`;
+  $('#spellgrid').innerHTML = list.map(s =>
+    `<button data-spell="${s.id}" class="${s.id === cur ? 'cur' : ''}">${im(s.icon)}<div>${esc(s.name)}</div></button>`).join('');
+  $('#sheet').classList.remove('hidden');
+}
+
+// ---------- runas ----------
+async function loadRunes() {
+  try {
+    const { data } = await api('/api/runes');
+    runePages = Array.isArray(data) ? data : [];
+  } catch (e) { return; }
+  const opts = runePages.map(p => {
+    const s = styleById[p.primaryStyleId], s2 = styleById[p.subStyleId];
+    const trees = s ? ` — ${s.name}${s2 ? '/' + s2.name : ''}` : '';
+    return `<option value="${p.id}" ${p.current ? 'selected' : ''}>${esc(p.name)}${esc(trees)}</option>`;
+  }).join('');
+  $$('.rune-select').forEach(sel => { sel.innerHTML = opts; });
+  renderRecs();
+}
+
+// páginas que o próprio LoL recomenda pro campeão e rota atuais
+async function loadRecs(me) {
+  const key = me.championId ? `${me.championId}:${me.position}` : '';
+  if (key === recKey) return;
+  recKey = key; recPages = []; recMsg = key ? 'Carregando…' : 'Escolha um campeão pra ver as runas.';
+  renderRecs();
+  if (!key) return;
+  let pages = [], msg = '';
+  try {
+    const { data } = await api('/api/runes/recommended');
+    if (data.ok) pages = data.pages || [data.page]; else msg = data.error || 'Falhou';
+  } catch (e) { msg = 'Sem conexão com o PC'; }
+  if (key !== recKey) return;  // trocou de campeão enquanto carregava
+  recPages = pages; recMsg = msg;
+  renderRecs();
+}
+function renderRecs() {
+  if (!recPages.length || !B) { $('#recs').innerHTML = `<div class="hint">${esc(recMsg)}</div>`; return; }
+  const cur = runePages.find(p => p.current);
+  const ids = p => JSON.stringify([p.primaryStyleId, p.subStyleId, p.selectedPerkIds]);
+  const pic = id => { const p = B.perks[id] || {}; return im(p.icon, p.name); };
+  const style = id => (styleById[id] || {}).name || '';
+  $('#recs').innerHTML = recPages.map((p, i) => {
+    const r = p.selectedPerkIds, on = cur && ids(cur) === ids(p);
+    return `<button class="rec ${on ? 'cur' : ''}" data-rec="${i}"><span class="key">${pic(r[0]).replace('<img ', '<img width="42" height="42" ')}</span>
+      <span class="mid"><div class="n">${esc((B.perks[r[0]] || {}).name)}</div>
+      <div class="tr">${esc(style(p.primaryStyleId))} / ${esc(style(p.subStyleId))}</div>
+      <div class="mini">${r.slice(1, 4).map(pic).join('')}<i></i>${r.slice(4, 6).map(pic).join('')}</div></span>
+      <span class="use">${on ? '✓ Em uso' : 'Usar'}</span></button>`;
+  }).join('');
+}
+async function useRec(i) {
+  const p = recPages[i];
+  if (!p) return;
+  const d = await act('/api/runes/recommended', p);
+  if (d && d.ok) { toast('Runas recomendadas aplicadas ✓'); loadRunes(); }
+}
+
+let ed = null;
+const slotsOf = (style, type) => style ? style.slots.filter(s => s.type === type) : [];
+const keySlot = style => style ? (style.slots.find(s => s.type === 'kKeyStone') || style.slots[0]) : null;
+const regRows = style => slotsOf(style, 'kMixedRegularSplashable');
+function shardRows() {
+  const p = styleById[ed && ed.prim];
+  let rows = slotsOf(p, 'kStatMod');
+  if (!rows.length && B) for (const s of B.styles) { rows = slotsOf(s, 'kStatMod'); if (rows.length) break; }
+  return rows;
+}
+const mainStyles = () => B ? B.styles.filter(s => keySlot(s) && regRows(s).length) : [];
+
+function blankEd(name) {
+  const first = mainStyles()[0];
+  const prim = first ? first.id : 0;
+  const sub = first ? (first.allowedSubStyles[0] || 0) : 0;
+  return { pageId: null, name, prim, sub, key: 0, rows: [0, 0, 0], sec: [], shards: [0, 0, 0] };
+}
+function edFromPage(p) {
+  const ids = p.selectedPerkIds || [];
+  const S = styleById[p.subStyleId];
+  const rowOf = id => regRows(S).findIndex(r => r.perks.includes(id));
+  return {
+    pageId: p.editable ? p.id : null,
+    name: p.editable ? p.name : defaultName(),
+    prim: p.primaryStyleId, sub: p.subStyleId,
+    key: ids[0] || 0, rows: [ids[1] || 0, ids[2] || 0, ids[3] || 0],
+    sec: [ids[4], ids[5]].filter(Boolean).map(id => ({ row: rowOf(id), id })),
+    shards: [ids[6] || 0, ids[7] || 0, ids[8] || 0],
+  };
+}
+function defaultName() {
+  const cs = st && st.champSelect;
+  const c = cs && champById[cs.me.championId];
+  return c ? `LoL Remote · ${c.name}`.slice(0, 25) : 'LoL Remote';
+}
+
+async function openEditor() {
+  if (!B) return toast('Carregando dados do cliente…', true);
+  await loadRunes();
+  const cur = runePages.find(p => p.current) || runePages[0];
+  ed = cur ? edFromPage(cur) : blankEd(defaultName());
+  ed.info = '';
+  fillPageSelect(cur ? cur.id : 'new');
+  $('#ed-rec').classList.toggle('hidden', !(st && st.champSelect));
+  renderEditor();
+  $('#ed').classList.remove('hidden');
+}
+function fillPageSelect(selId) {
+  $('#ed-page').innerHTML = runePages.map(p =>
+    `<option value="${p.id}" ${p.id === selId ? 'selected' : ''}>${esc(p.name)}${p.editable ? '' : ' (fixa)'}</option>`).join('')
+    + `<option value="new" ${selId === 'new' ? 'selected' : ''}>+ Nova página</option>`;
+}
+
+function perkBtn(id, zone, row, sel) {
+  const p = B.perks[id] || {};
+  return `<button class="perk ${sel ? 'sel' : ''}" data-perk="${id}" data-zone="${zone}" data-row="${row}">${im(p.icon, p.name)}</button>`;
+}
+function renderEditor() {
+  if (!ed || !B) return;
+  const P = styleById[ed.prim], S = styleById[ed.sub];
+  $('#ed-name').value = ed.name;
+  $('#ed-prim').innerHTML = mainStyles().map(s =>
+    `<button class="tree ${s.id === ed.prim ? 'sel' : ''}" data-tree="prim" data-id="${s.id}">${im(s.icon)}<span>${esc(s.name)}</span></button>`).join('');
+  let h = '';
+  const ks = keySlot(P);
+  if (ks) h += `<div class="prow keys">${ks.perks.map(id => perkBtn(id, 'key', 0, id === ed.key)).join('')}</div>`;
+  regRows(P).forEach((r, i) => { h += `<div class="prow">${r.perks.map(id => perkBtn(id, 'prim', i, id === ed.rows[i])).join('')}</div>`; });
+  $('#ed-prim-rows').innerHTML = h;
+
+  const allowed = P ? P.allowedSubStyles : [];
+  $('#ed-sub').innerHTML = mainStyles().filter(s => allowed.includes(s.id)).map(s =>
+    `<button class="tree ${s.id === ed.sub ? 'sel' : ''}" data-tree="sub" data-id="${s.id}">${im(s.icon)}<span>${esc(s.name)}</span></button>`).join('');
+  $('#ed-sub-rows').innerHTML = regRows(S).map((r, i) =>
+    `<div class="prow">${r.perks.map(id => perkBtn(id, 'sec', i, ed.sec.some(x => x.id === id))).join('')}</div>`).join('');
+
+  $('#ed-shards').innerHTML = shardRows().map((r, i) =>
+    `<div class="prow shards">${r.perks.map(id => perkBtn(id, 'shard', i, id === ed.shards[i])).join('')}</div>`).join('');
+
+  $('#ed-info').innerHTML = ed.info || 'Toque numa runa pra escolher e ver o que ela faz.';
+  $('#ed-save').disabled = !edComplete();
+  $('#ed-save').textContent = ed.pageId ? 'SALVAR E USAR' : 'CRIAR PÁGINA E USAR';
+}
+const edComplete = () => ed.key && ed.rows.every(Boolean) && ed.sec.length === 2 && ed.shards.every(Boolean);
+
+function edClick(t) {
+  if (t.dataset.tree === 'prim') {
+    const id = +t.dataset.id;
+    if (id === ed.prim) return;
+    ed.prim = id; ed.key = 0; ed.rows = [0, 0, 0];
+    const allowed = styleById[id].allowedSubStyles;
+    if (!allowed.includes(ed.sub)) { ed.sub = allowed[0] || 0; ed.sec = []; }
+    const rows = shardRows();
+    ed.shards = ed.shards.map((x, i) => rows[i] && rows[i].perks.includes(x) ? x : 0);
+    ed.info = `<b>${esc(styleById[id].name)}</b>`;
+  } else if (t.dataset.tree === 'sub') {
+    const id = +t.dataset.id;
+    if (id !== ed.sub) { ed.sub = id; ed.sec = []; }
+    ed.info = `<b>${esc(styleById[id].name)}</b> · escolha 2 runas de linhas diferentes`;
+  } else if (t.dataset.perk) {
+    const id = +t.dataset.perk, row = +t.dataset.row, z = t.dataset.zone;
+    if (z === 'key') ed.key = id;
+    else if (z === 'prim') ed.rows[row] = id;
+    else if (z === 'shard') ed.shards[row] = id;
+    else if (z === 'sec') {
+      const i = ed.sec.findIndex(x => x.row === row);
+      if (i >= 0) ed.sec[i] = { row, id };
+      else { ed.sec.push({ row, id }); if (ed.sec.length > 2) ed.sec.shift(); }
+    }
+    const p = B.perks[id] || {};
+    ed.info = `<b>${esc(p.name)}</b><br>${esc(p.desc)}`;
+  }
+  renderEditor();
+}
+
+async function edSave() {
+  if (!edComplete()) return;
+  const sec = [...ed.sec].sort((a, b) => a.row - b.row).map(x => x.id);
+  const body = {
+    id: ed.pageId, name: $('#ed-name').value.trim() || ed.name,
+    primaryStyleId: ed.prim, subStyleId: ed.sub,
+    selectedPerkIds: [ed.key, ...ed.rows, ...sec, ...ed.shards],
+  };
+  $('#ed-save').disabled = true;
+  const d = await act('/api/runes/save', body);
+  $('#ed-save').disabled = false;
+  if (d && d.ok) { toast('Runas salvas e em uso ✓'); $('#ed').classList.add('hidden'); loadRunes(); }
+}
+async function edRec() {
+  try {
+    const { data } = await api('/api/runes/recommended');
+    if (data.ok === false) return toast(data.error, true);
+    const keep = { pageId: ed.pageId, name: ed.name };
+    ed = { ...edFromPage({ ...data.page, editable: false }), ...keep };
+    ed.info = '<b>Runas recomendadas carregadas.</b> Ajuste se quiser e toque em salvar.';
+    renderEditor();
+  } catch (e) { toast('Sem conexão com o PC', true); }
+}
+
+// ---------- timers suaves ----------
+setInterval(() => {
+  if (!st || !st.connected) { $('#where-tm').textContent = ''; return; }
+  if (st.phase === 'None' || st.phase === 'Lobby') {
+    const before = wasBlocked;
+    renderPenalty();
+    if (before && !wasBlocked) renderHome();
+  } else if (st.phase === 'Matchmaking') renderPenalty();
+  let tm = '';
+  if (st.phase === 'ChampSelect' && st.champSelect && st.champSelect.timer.endsAt) {
+    tm = String(Math.max(0, Math.ceil((st.champSelect.timer.endsAt - srvNow()) / 1000)));
+  } else if (st.phase === 'Matchmaking' && st.search) {
+    const s = (srvNow() - st.search.startedAt) / 1000;
+    tm = fmt(s);
+    $('#queue-time').textContent = tm;
+    $('#queue-est').textContent = st.search.estimated ? `Estimado: ${fmt(st.search.estimated)}` : '';
+    $('#queue-bar').style.width = st.search.estimated ? Math.min(100, s / st.search.estimated * 100) + '%' : '0';
+  } else if (st.phase === 'ReadyCheck' && st.readyCheck) {
+    tm = String(Math.max(0, Math.ceil((st.readyCheck.endsAt - srvNow()) / 1000)));
+    $('#ready-timer').textContent = tm;
+  } else if (st.phase === 'InProgress' && st.live) tm = fmt((srvNow() - st.live.startedAt) / 1000);
+  $('#where-tm').textContent = tm;
+}, 250);
+
+// ---------- montagem estática ----------
+renderQueues(null);
+$('#pos1').innerHTML = POS.map(([v, n]) => `<button class="chip" data-p="${v}" data-row="1">${n}</button>`).join('');
+$('#pos2').innerHTML = POS.map(([v, n]) => `<button class="chip" data-p="${v}" data-row="2">${n}</button>`).join('');
+
+$('#lanes').innerHTML = LANES.map(([v, n]) => `<button class="chip" data-lane="${v}">${n}</button>`).join('');
+
+// ---------- eventos ----------
+const ACTIONS = {
+  'demo': () => { location.href = '/?demo=1' + (TOKEN ? '&t=' + encodeURIComponent(TOKEN) : ''); },
+  'launch': () => act('/api/launch').then(d => d && d.ok && toast('Abrindo o LoL…')),
+  'queue-start': () => act('/api/queue/start'),
+  'queue-stop': () => act('/api/queue/stop'),
+  'lobby-leave': () => act('/api/lobby/leave'),
+  'accept': () => act('/api/accept'),
+  'decline': () => act('/api/decline'),
+  'playagain': () => act('/api/playagain'),
+  'reconnect': () => act('/api/reconnect'),
+  'reroll': () => act('/api/reroll'),
+  'debug': async () => {
+    const d = await act('/api/debug');
+    if (d && d.ok) toast('Salvo no PC: lol_remote_debug.json (na pasta do app)');
+  },
+  'swap-spells': () => {
+    const me = st && st.champSelect && st.champSelect.me;
+    if (me) act('/api/spells', { spell1Id: me.spell2, spell2Id: me.spell1 });
+  },
+  'sheet-close': () => $('#sheet').classList.add('hidden'),
+  'swap-close': () => { swapMate = null; $('#swap-sheet').classList.add('hidden'); },
+  'pool-open': openPool,
+  'plan-open': openPlan,
+  'plan-close': () => $('#plan-sheet').classList.add('hidden'),
+  'notify-open': () => $('#notify-sheet').classList.remove('hidden'),
+  'notify-close': () => $('#notify-sheet').classList.add('hidden'),
+  'notify-toggle': toggleNotify,
+  'notify-copy': copyTopic,
+  'notify-test': async () => { const d = await act('/api/notify/test'); if (d.ok) toast('Enviado. Veja se o celular avisou.'); },
+  'pool-close': () => $('#pool-sheet').classList.add('hidden'),
+  'chat-open': openChat,
+  'chat-close': closeChat,
+  'dm-back': () => setChatTab('dm'),
+  'friends-open': openFriends,
+  'friends-close': () => $('#friends-sheet').classList.add('hidden'),
+  'game-close': () => $('#game-sheet').classList.add('hidden'),
+  'ed-open': openEditor,
+  'ed-close': () => $('#ed').classList.add('hidden'),
+  'ed-save': edSave,
+  'ed-rec': edRec,
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-member],[data-freq],[data-planlane],[data-plankind],[data-plan],[data-ctab],[data-dm],[data-dgroup],[data-inv],[data-friend],[data-skin],[data-honor],[data-game],[data-q],[data-p],[data-c],[data-slot],[data-spell],[data-bench],[data-tree],[data-perk],[data-lane],[data-rec],[data-pool],[data-mate],[data-swap],#auto-toggle,#lock-btn,.sheet-bg');
+  if (!t) return;
+  if (t.classList.contains('sheet-bg')) { if (e.target === t) { t.classList.add('hidden'); if (t.id === 'swap-sheet') swapMate = null; if (t.id === 'chat-sheet') closeChat(); } return; }
+  if (t.dataset.act) return ACTIONS[t.dataset.act]();
+  if (t.dataset.member) return memberAction(t.dataset.member);
+  if (t.dataset.freq) return answerRequest(t.dataset);
+  if (t.dataset.planlane) { planLane = t.dataset.planlane; return renderPlan(); }
+  if (t.dataset.plankind) { planKind = t.dataset.plankind; return renderPlan(); }
+  if (t.dataset.plan) return togglePlan(+t.dataset.plan);
+  if (t.dataset.ctab) return setChatTab(t.dataset.ctab);
+  if (t.dataset.dgroup) return toggleGroup(+t.dataset.dgroup);
+  if (t.dataset.dm) return setChatTab('dm', dmFriends.find(f => f.id === t.dataset.dm));
+  if (t.dataset.inv) return answerInvite(t.dataset);
+  if (t.dataset.friend) return inviteFriend(t);
+  if (t.dataset.skin) return pickSkin(+t.dataset.skin);
+  if (t.dataset.honor) return honor(t);
+  if (t.dataset.game) return openGame(+t.dataset.game);
+  if (t.dataset.tree || t.dataset.perk) return edClick(t);
+  if (t.dataset.lane) {
+    lane = t.dataset.lane; $('#search').value = ''; filterChamps(); $('#champs').scrollTop = 0;
+    const cs = st && st.champSelect;
+    if (cs && cs.action && cs.action.type === 'pick') preferPool = lane === 'POOL';
+    $('#pool-edit').classList.toggle('hidden', lane !== 'POOL');
+    return;
+  }
+  if (t.dataset.mate) { swapMate = +t.dataset.mate; if (st && st.champSelect) renderSwaps(st.champSelect); return; }
+  if (t.dataset.swap) return doSwap(t.dataset);
+  if (t.dataset.pool) return togglePool(+t.dataset.pool);
+  if (t.dataset.rec) return useRec(+t.dataset.rec);
+  if (t.dataset.q) return act('/api/lobby', { queueId: +t.dataset.q });
+  if (t.dataset.p) {
+    const l = (st && st.lobby) || {};
+    let first = l.first || 'FILL', second = l.second || 'FILL';
+    if (t.dataset.row === '1') { if (t.dataset.p === second) second = first; first = t.dataset.p; }
+    else { if (t.dataset.p === first) first = second; second = t.dataset.p; }
+    return act('/api/positions', { first, second });
+  }
+  if (t.dataset.c) {
+    selected = +t.dataset.c; lastGrid = ''; lastOffer = '';
+    if (st && st.champSelect) { renderChamp(st.champSelect); $('#lock-btn').disabled = locking; }
+    return api('/api/champ', 'POST', { championId: selected, lock: false })
+      .then(({ data }) => { if (data.ok === false) toast(data.error, true); }).catch(() => {});
+  }
+  if (t.id === 'lock-btn') {
+    const c = st && st.champSelect && currentChoice(st.champSelect);
+    if (!c || locking) return;
+    locking = true; renderChamp(st.champSelect);
+    return act('/api/champ', { championId: c, lock: true }).then(() => {
+      locking = false;
+      if (st && st.phase === 'ChampSelect') renderChamp(st.champSelect);
+    });
+  }
+  if (t.dataset.slot) return openSpellSheet(+t.dataset.slot);
+  if (t.dataset.spell) {
+    const me = st.champSelect.me, id = +t.dataset.spell;
+    let s1 = me.spell1, s2 = me.spell2;
+    if (spellSlot === 1) { if (id === s2) s2 = s1; s1 = id; } else { if (id === s1) s1 = s2; s2 = id; }
+    $('#sheet').classList.add('hidden');
+    setSpellIcon('#spell1', s1, 'D'); setSpellIcon('#spell2', s2, 'F');  // resposta imediata
+    return act('/api/spells', { spell1Id: s1, spell2Id: s2 });
+  }
+  if (t.dataset.bench) return act('/api/bench', { championId: +t.dataset.bench });
+  if (t.id === 'auto-toggle') {
+    const on = !(st && st.autoAccept);
+    $('#auto-switch').classList.toggle('on', on);
+    return api('/api/autoaccept', 'POST', { enabled: on }).then(() => {
+      if (st) st.autoAccept = on;
+      toast(on ? 'Auto-aceitar ligado' : 'Auto-aceitar desligado');
+    }).catch(() => {});
+  }
+});
+
+$('#search').addEventListener('input', filterChamps);
+$('#pool-search').addEventListener('input', filterPool);
+$('#plan-search').addEventListener('input', filterPlan);
+$$('.rune-select').forEach(sel => sel.addEventListener('change', e => {
+  act('/api/runes/select', { id: +e.target.value }).then(d => { if (d && d.ok) { toast('Página em uso ✓'); loadRunes(); } });
+}));
+$('#ed-page').addEventListener('change', e => {
+  const v = e.target.value;
+  ed = v === 'new' ? blankEd(defaultName()) : edFromPage(runePages.find(p => String(p.id) === v));
+  ed.info = v !== 'new' && !ed.pageId ? 'Essa página é fixa do cliente: ao salvar, vira uma página nova.' : '';
+  renderEditor();
+});
+$('#ed-name').addEventListener('input', e => { if (ed) ed.name = e.target.value; });
+
+start();
+</script>
+</body>
+</html>
